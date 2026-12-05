@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="790" viewBox="0 0 410 790" role="img" aria-labelledby="title desc">
+<title id="title">Dos límites, dos alcances</title><desc id="desc">El despliegue suministrado limita las IP en Nginx y comprueba el token del servicio en PHP. Su middleware de sesión está desactivado. Un objeto conservado entre llamadas puede limitar una sesión, pero sustituirlo reinicia sus contadores.</desc>
+<style>:root{--paper:#f8faff;--card:#fff;--text:#182339;--muted:#53667f;--border:#b7c8df;--line:#536a88;--soft:#edf4ff;--good:#e9f4f0;--warm:#fff3dd}@media(prefers-color-scheme:dark){:root{--paper:#111a2b;--card:#182339;--text:#eaf1ff;--muted:#bdcce1;--border:#536a88;--line:#a3b6d2;--soft:#203350;--good:#173c36;--warm:#493821}}text{font-family:system-ui,sans-serif;fill:var(--text);font-size:17px}.heading{font-size:22px;font-weight:700}.label{font-size:19px;font-weight:700}.note{fill:var(--muted)}.small{font-size:16px}.mono{font-family:ui-monospace,monospace;font-size:15px}.card{fill:var(--card);stroke:var(--border);stroke-width:1.5}.arrow{stroke:var(--line);stroke-width:2.4;fill:none}.strong{font-weight:700}</style>
+<rect width="410" height="790" rx="14" fill="var(--paper)"/>
+<text x="20" y="34" class="heading" text-anchor="start">Dos límites, dos alcances</text>
+<text x="20" y="64" class="note" text-anchor="start">Identifica la capa del HTTP 429</text>
+<rect x="20" y="88" width="370" height="340" rx="12" fill="var(--soft)"/>
+<text x="36" y="121" class="label" text-anchor="start">Despliegue suministrado</text>
+<rect x="36" y="145" width="338" height="95" rx="12" class="card"/>
+<text x="52" y="176" class="label" text-anchor="start">Nginx · IP que se conecta</text>
+<text x="52" y="203" class="small" text-anchor="start">10 r/s · burst 40</text>
+<text x="52" y="227" class="small" text-anchor="start">Zona de una instancia de Nginx</text>
+<path d="M205 240V270m-6-8 6 8 6-8" class="arrow"/>
+<rect x="36" y="278" width="338" height="125" rx="12" class="card"/>
+<text x="52" y="310" class="label" text-anchor="start">PHP · token del servicio</text>
+<text x="52" y="339" class="small" text-anchor="start">Limitador de sesión desactivado</text>
+<text x="52" y="367" class="small" text-anchor="start">Sin acceso a</text>
+<text x="52" y="390" class="mono" text-anchor="start">/internal/metrics</text>
+<rect x="20" y="451" width="370" height="280" rx="12" class="card"/>
+<text x="36" y="484" class="label" text-anchor="start">Aplicación propia persistente</text>
+<text x="36" y="513" class="small" text-anchor="start">Ejemplo: 1 petición / 60 segundos</text>
+<text x="36" y="548" class="strong" text-anchor="start">session_id · mismo objeto</text>
+<rect x="36" y="566" width="135" height="72" rx="12" fill="var(--good)"/>
+<text x="103" y="594" class="small" text-anchor="middle">Primera</text>
+<text x="103" y="623" class="label" text-anchor="middle">200</text>
+<rect x="239" y="566" width="135" height="72" rx="12" fill="var(--warm)"/>
+<text x="307" y="594" class="small" text-anchor="middle">Segunda</text>
+<text x="307" y="623" class="label" text-anchor="middle">429</text>
+<path d="M181 602H229m-8-6 8 6-8 6" class="arrow"/>
+<text x="36" y="676" class="label" text-anchor="start">Objeto nuevo: 200</text>
+<text x="36" y="705" class="small" text-anchor="start">Sin llamadas previas en su memoria</text>
+<text x="20" y="765" class="small note" text-anchor="start">No comparte contadores entre instancias.</text>
+</svg>

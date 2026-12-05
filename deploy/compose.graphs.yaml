@@ -1,0 +1,10 @@
+# Optional override: operator-supplied trusted JSON graph catalogue.
+services:
+  api:
+    volumes:
+      - type: bind
+        source: ${EXECKERNEL_GRAPH_HOST_DIR:?Set EXECKERNEL_GRAPH_HOST_DIR to the trusted graph catalogue}
+        target: /app/resources/graphs
+        read_only: true
+        bind:
+          create_host_path: false

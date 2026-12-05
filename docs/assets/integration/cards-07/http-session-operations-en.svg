@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="670" viewBox="0 0 400 670" role="img" aria-labelledby="title desc">
+<title id="title">One session, two operations</title><desc id="desc">The next request saves the accepted result at node 20. Resume retrieves that saved node and rebuilds its payload without another transition. The application keeps the same session_id.</desc>
+<style>:root{--paper:#f8faff;--card:#fff;--text:#182339;--muted:#53667f;--border:#b7c8df;--line:#536a88;--soft:#edf4ff;--accepted:#e9f4f0}@media(prefers-color-scheme:dark){:root{--paper:#111a2b;--card:#182339;--text:#eaf1ff;--muted:#bdcce1;--border:#536a88;--line:#a3b6d2;--soft:#203350;--accepted:#173c36}}text{font-family:system-ui,sans-serif;fill:var(--text);font-size:17px}.heading{font-size:22px;font-weight:700}.operation{font-size:21px;font-weight:700}.node{font-size:22px;font-weight:700}.note{fill:var(--muted)}.card{fill:var(--card);stroke:var(--border);stroke-width:1.5}.arrow{stroke:var(--line);stroke-width:2.5;fill:none}</style>
+<rect width="400" height="670" rx="14" fill="var(--paper)"/>
+<text x="20" y="34" class="heading">One session, two operations</text>
+<text x="20" y="64" class="note">The same session_id</text>
+<rect x="20" y="90" width="360" height="240" rx="12" class="card"/>
+<text x="36" y="125" class="operation">next · edge_id: 101</text>
+<text x="102" y="160" text-anchor="middle" class="note">Before</text>
+<rect x="36" y="174" width="132" height="78" rx="10" fill="var(--soft)"/>
+<text x="102" y="204" text-anchor="middle" class="node">Node 10</text>
+<text x="102" y="233" text-anchor="middle">Question</text>
+<text x="298" y="160" text-anchor="middle" class="note">After</text>
+<rect x="232" y="174" width="132" height="78" rx="10" fill="var(--accepted)"/>
+<text x="298" y="204" text-anchor="middle" class="node">Node 20</text>
+<text x="298" y="233" text-anchor="middle">Result</text>
+<path d="M178 213H222m-8-6 8 6-8 6" class="arrow"/>
+<text x="36" y="287">The API saves the result</text>
+<text x="36" y="313">and returns its payload.</text>
+<rect x="20" y="350" width="360" height="240" rx="12" class="card"/>
+<text x="36" y="385" class="operation">resume · session_id</text>
+<text x="102" y="420" text-anchor="middle" class="note">Before</text>
+<rect x="36" y="434" width="132" height="78" rx="10" fill="var(--soft)"/>
+<text x="102" y="464" text-anchor="middle" class="node">Node 20</text>
+<text x="102" y="493" text-anchor="middle">Result</text>
+<text x="298" y="420" text-anchor="middle" class="note">After</text>
+<rect x="232" y="434" width="132" height="78" rx="10" fill="var(--accepted)"/>
+<text x="298" y="464" text-anchor="middle" class="node">Node 20</text>
+<text x="298" y="493" text-anchor="middle">Result</text>
+<path d="M178 473H222m-8-6 8 6-8 6" class="arrow"/>
+<text x="36" y="547">The position stays the same;</text>
+<text x="36" y="573">the payload is rebuilt.</text>
+<text x="20" y="625" class="note">Your application uses the payload</text>
+<text x="20" y="651" class="note">to prepare its screen.</text>
+</svg>

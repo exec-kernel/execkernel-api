@@ -1,0 +1,92 @@
+name: API functional CI
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3']
+    defaults:
+      run:
+        shell: bash
+        working-directory: api
+    env:
+      EXECKERNEL_ENGINE_SOURCE: ${{ github.workspace }}/engine
+    steps:
+      - name: Checkout API
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: api
+          persist-credentials: false
+          clean: true
+      - name: Read exact engine revision from lock
+        id: engine
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          package = next(p for p in json.loads(Path("composer.lock").read_text())["packages"]
+                         if p["name"] == "execkernel/execkernel")
+          source, dist = package["source"], package["dist"]
+          ref = source["reference"]
+          if (source["type"] != "git"
+                  or source["url"] != "https://github.com/exec-kernel/execkernel.git"
+                  or not re.fullmatch(r"[0-9a-f]{40}", ref)
+                  or dist["type"] != "zip" or dist["reference"] != ref):
+              raise SystemExit("Engine source and dist must identify the same locked Git revision")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"ref={ref}\n")
+          PY
+      # The core repository must contain the exact revision recorded in composer.lock.
+      - name: Checkout locked engine
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: exec-kernel/execkernel
+          ref: ${{ steps.engine.outputs.ref }}
+          path: engine
+          persist-credentials: false
+          clean: true
+      - name: Verify engine checkout
+        env:
+          EXPECTED_ENGINE_REF: ${{ steps.engine.outputs.ref }}
+        run: |
+          set -euo pipefail
+          test "$(git -C "$EXECKERNEL_ENGINE_SOURCE" rev-parse HEAD)" = "$EXPECTED_ENGINE_REF"
+          git -C "$EXECKERNEL_ENGINE_SOURCE" cat-file -e "$EXPECTED_ENGINE_REF^{commit}"
+      - name: Check release versions and bilingual docs against the locked engine
+        run: |
+          python3 "$EXECKERNEL_ENGINE_SOURCE/tools/release/sync_versions.py" \
+            --core-root "$EXECKERNEL_ENGINE_SOURCE" \
+            --api-root . --check
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Clean Composer install, API and real SDK HTTP/race tests
+        run: bash ci/php-check.sh "${{ matrix.php }}"
+      - name: Isolated deployment lifecycle
+        if: matrix.php == '8.3'
+        run: |
+          set -euo pipefail
+          : "${EXECKERNEL_ENGINE_SOURCE:?Engine checkout path required}"
+          export EXECKERNEL_API_IMAGE="execkernel-api:ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export EXECKERNEL_WEB_IMAGE="execkernel-web:ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export EXECKERNEL_AUDIT_API_IMAGE="$EXECKERNEL_API_IMAGE"
+          export EXECKERNEL_AUDIT_WEB_IMAGE="$EXECKERNEL_WEB_IMAGE"
+          export EXECKERNEL_TEST_IMAGE=execkernel-ci-php:8.3
+          trap 'docker image rm "$EXECKERNEL_API_IMAGE" "$EXECKERNEL_WEB_IMAGE" >/dev/null 2>&1 || true' EXIT
+          bash deploy/build-local.sh "$EXECKERNEL_ENGINE_SOURCE"
+          bash tests/Integration/run-deployment-audit.sh

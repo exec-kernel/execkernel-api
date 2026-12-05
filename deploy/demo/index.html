@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ExecKernel · Demo privada</title>
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/demo.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">ExecKernel / API</p>
+      <h1>Un flujo. Un estado. Una decisión.</h1>
+      <p class="lede">Demostración del motor de navegación sobre grafos. Las transiciones y el estado los resuelve el servidor.</p>
+      <span class="tag">Entorno privado</span>
+    </header>
+    <section class="panel connection">
+      <h2>Conexión</h2>
+      <div class="fields">
+        <label>Token de acceso<input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Token de despliegue"></label>
+        <label>Código del grafo<input id="graph" type="text" value="complex-demo" list="graph-examples" spellcheck="false"><datalist id="graph-examples"><option value="demo-flow">Demo mínima</option><option value="complex-demo">Demo ramificada</option></datalist></label>
+      </div>
+      <div class="actions"><button id="connect">Conectar e inspeccionar</button><button id="disconnect" class="secondary" disabled>Desconectar</button></div>
+      <p class="muted">El token permanece en memoria durante esta pestaña; no se almacena en el navegador.</p>
+      <p id="notice" role="status" aria-live="polite">Introduce el token para comenzar.</p>
+    </section>
+    <div class="columns">
+      <section class="panel">
+        <div class="section-head"><h2>Grafo</h2><span id="counts" class="muted">Sin cargar</span></div>
+        <div id="graph-view" class="graph"><p class="muted">Los nodos, transiciones y etiquetas aparecerán aquí.</p></div>
+      </section>
+      <section class="panel">
+        <h2>Sesión</h2>
+        <div class="actions"><button id="start" disabled>Iniciar</button><button id="status" class="secondary" disabled>Estado</button><button id="resume" class="secondary" disabled>Reanudar</button><button id="destroy" class="secondary" disabled>Eliminar</button></div>
+        <label class="session-label">Identificador de sesión<input id="session" autocomplete="off" spellcheck="false" placeholder="ID de sesión persistida"></label>
+        <div id="node" class="node"><p class="muted">Todavía no hay una sesión activa.</p></div>
+        <h3>Respuesta del servidor</h3>
+        <pre id="response" tabindex="0">—</pre>
+      </section>
+    </div>
+    <footer>ExecKernel · SlimPHP · Composer · SQLite · Docker</footer>
+  </main>
+</body>
+</html>

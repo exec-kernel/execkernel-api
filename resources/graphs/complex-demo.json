@@ -1,0 +1,168 @@
+{
+  "graph_code": "complex-demo",
+  "root_node_id": 1,
+  "graph_id": 2001,
+  "default_lang": "es",
+  "allowed_langs": ["es"],
+  "nodes": [
+    {"id": 1, "is_terminal": false},
+    {"id": 2, "is_terminal": false},
+    {"id": 3, "is_terminal": false},
+    {"id": 4, "is_terminal": false},
+    {"id": 5, "is_terminal": false},
+    {"id": 6, "is_terminal": false},
+    {"id": 7, "is_terminal": false},
+    {"id": 8, "is_terminal": false},
+    {"id": 9, "is_terminal": false},
+    {"id": 10, "is_terminal": false},
+    {"id": 11, "is_terminal": false},
+    {"id": 12, "is_terminal": true}
+  ],
+  "edges": [
+    {"id": 110, "from": 1, "to": 2},
+    {"id": 120, "from": 1, "to": 3},
+    {"id": 210, "from": 2, "to": 4},
+    {"id": 220, "from": 2, "to": 5},
+    {"id": 310, "from": 3, "to": 5},
+    {"id": 320, "from": 3, "to": 6},
+    {"id": 410, "from": 4, "to": 7},
+    {"id": 510, "from": 5, "to": 7},
+    {"id": 520, "from": 5, "to": 8},
+    {"id": 610, "from": 6, "to": 8},
+    {"id": 620, "from": 6, "to": 9},
+    {"id": 710, "from": 7, "to": 10},
+    {"id": 810, "from": 8, "to": 10},
+    {"id": 820, "from": 8, "to": 11},
+    {"id": 910, "from": 9, "to": 11},
+    {"id": 1010, "from": 10, "to": 12},
+    {"id": 1110, "from": 11, "to": 12}
+  ],
+  "labels": [
+    {"edge_id": 110, "lang": "es", "text": "Arrancar por ruta guiada"},
+    {"edge_id": 120, "lang": "es", "text": "Arrancar por ruta rápida"},
+    {"edge_id": 210, "lang": "es", "text": "Ajustar requisitos"},
+    {"edge_id": 220, "lang": "es", "text": "Saltar a opciones"},
+    {"edge_id": 310, "lang": "es", "text": "Revisar documentación"},
+    {"edge_id": 320, "lang": "es", "text": "Validar disponibilidad"},
+    {"edge_id": 410, "lang": "es", "text": "Configurar canal"},
+    {"edge_id": 510, "lang": "es", "text": "Ir a validación final"},
+    {"edge_id": 520, "lang": "es", "text": "Evaluar condiciones"},
+    {"edge_id": 610, "lang": "es", "text": "Comparar alternativas"},
+    {"edge_id": 620, "lang": "es", "text": "Consultar restricciones"},
+    {"edge_id": 710, "lang": "es", "text": "Preparar entrega"},
+    {"edge_id": 810, "lang": "es", "text": "Cerrar ruta estándar"},
+    {"edge_id": 820, "lang": "es", "text": "Cerrar ruta optimizada"},
+    {"edge_id": 910, "lang": "es", "text": "Revisar pendientes"},
+    {"edge_id": 1010, "lang": "es", "text": "Finalizar"},
+    {"edge_id": 1110, "lang": "es", "text": "Finalizar con seguimiento"}
+  ],
+  "metadata": [
+    {
+      "id": 101,
+      "node_id": 1,
+      "lang": "es",
+      "title": "Inicio del flujo",
+      "subtitle": "Nodo raíz",
+      "description": "Elige una ruta de entrada para el flujo complejo."
+    },
+    {
+      "id": 102,
+      "node_id": 2,
+      "lang": "es",
+      "title": "Requisitos iniciales",
+      "subtitle": "Paso 2",
+      "description": "Confirma requisitos y decide si necesitas opciones adicionales."
+    },
+    {
+      "id": 103,
+      "node_id": 3,
+      "lang": "es",
+      "title": "Ruta rápida",
+      "subtitle": "Paso 2B",
+      "description": "Selecciona una ruta acelerada para reducir el número de pasos."
+    },
+    {
+      "id": 104,
+      "node_id": 4,
+      "lang": "es",
+      "title": "Configurar requisitos",
+      "subtitle": "Paso 3",
+      "description": "Define parámetros clave antes de continuar."
+    },
+    {
+      "id": 105,
+      "node_id": 5,
+      "lang": "es",
+      "title": "Opciones disponibles",
+      "subtitle": "Paso 3B",
+      "description": "Revisa alternativas y decide qué camino seguir."
+    },
+    {
+      "id": 106,
+      "node_id": 6,
+      "lang": "es",
+      "title": "Validación previa",
+      "subtitle": "Paso 3C",
+      "description": "Valida disponibilidad o restricciones iniciales."
+    },
+    {
+      "id": 107,
+      "node_id": 7,
+      "lang": "es",
+      "title": "Canal de atención",
+      "subtitle": "Paso 4",
+      "description": "Configura el canal con el que se ejecutará el flujo."
+    },
+    {
+      "id": 108,
+      "node_id": 8,
+      "lang": "es",
+      "title": "Evaluación intermedia",
+      "subtitle": "Paso 4B",
+      "description": "Analiza las opciones elegidas y decide la salida."
+    },
+    {
+      "id": 109,
+      "node_id": 9,
+      "lang": "es",
+      "title": "Restricciones",
+      "subtitle": "Paso 4C",
+      "description": "Revisa restricciones adicionales antes del cierre."
+    },
+    {
+      "id": 110,
+      "node_id": 10,
+      "lang": "es",
+      "title": "Preparación",
+      "subtitle": "Paso 5",
+      "description": "Prepara los datos finales para la salida."
+    },
+    {
+      "id": 111,
+      "node_id": 11,
+      "lang": "es",
+      "title": "Seguimiento",
+      "subtitle": "Paso 5B",
+      "description": "Define el seguimiento posterior a la entrega."
+    },
+    {
+      "id": 112,
+      "node_id": 12,
+      "lang": "es",
+      "title": "Cierre",
+      "subtitle": "Nodo terminal",
+      "description": "Has completado el flujo complejo."
+    }
+  ],
+
+  "outputs": [
+    {
+      "node_id": 12,
+      "type": "content",
+      "label": "Resumen final",
+      "content": "Se han recorrido más de 12 nodos con múltiples rutas de salida.",
+      "lang": "es"
+    }
+  ],
+  "conditions": []
+}

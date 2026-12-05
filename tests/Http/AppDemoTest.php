@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ExecKernelApi\Tests\Http;
+
+use PHPUnit\Framework\TestCase;
+use Slim\App;
+use Slim\Psr7\Factory\ServerRequestFactory;
+
+final class AppDemoTest extends TestCase
+{
+    private App $app;
+
+    protected function setUp(): void
+    {
+        $this->app = require __DIR__ . '/../../src/Http/app_demo.php';
+    }
+
+    /**
+     * @return iterable<string, array{0: array<string, string>}>
+     */
+    public static function resumePayloadProvider(): iterable
+    {
+        yield 'without lang' => [[
+            'session_id' => 'demo-session',
+        ]];
+
+        yield 'with lang' => [[
+            'session_id' => 'demo-session',
+            'lang' => 'es',
+        ]];
+    }
+
+    /**
+     * @dataProvider resumePayloadProvider
+     *
+     * @param array<string, string> $payload
+     */
+    public function testResumeDemoSessionReturnsSnapshot(array $payload): void
+    {
+        $request = (new ServerRequestFactory())->createServerRequest('POST', '/execkernel/session/resume');
+        $request->getBody()->write(json_encode($payload, JSON_THROW_ON_ERROR));
+        $request->getBody()->rewind();
+        $request = $request->withHeader('Content-Type', 'application/json');
+
+        $response = $this->app->handle($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        $body = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertSame('demo-session', $body['session_id']);
+        self::assertArrayHasKey('state', $body);
+        self::assertArrayHasKey('payload', $body);
+        self::assertArrayHasKey('trace_id', $body);
+        self::assertSame($body['trace_id'], $response->getHeaderLine('X-Trace-Id'));
+    }
+}

@@ -1,0 +1,117 @@
+{
+  "name": "execkernel/execkernel-api",
+  "type": "project",
+  "require": {
+    "php": "^8.2",
+    "slim/psr7": "^1.7",
+    "slim/slim": "^4.12",
+    "execkernel/execkernel": "0.2.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "ExecKernelApi\\": "src/"
+    }
+  },
+  "repositories": [
+    {
+      "type": "package",
+      "package": {
+        "name": "execkernel/execkernel",
+        "description": "A deterministic, graph-based workflow engine for PHP.",
+        "type": "library",
+        "autoload": {
+          "psr-4": {
+            "ExecKernel\\": [
+              "src/",
+              "Application/sdk/php/src/",
+              "Application/api/",
+              "Infrastructure/"
+            ]
+          },
+          "classmap": [
+            "Application/api/",
+            "Infrastructure/"
+          ]
+        },
+        "require": {
+          "php": "^8.2",
+          "dragonmantank/cron-expression": "^3.3",
+          "symfony/yaml": "^7.3",
+          "psr/log": "^3.0",
+          "promphp/prometheus_client_php": "^2.6",
+          "open-telemetry/api": "^1.0",
+          "guzzlehttp/guzzle": "^7.10",
+          "psr/http-client": "^1.0",
+          "psr/http-message": "^2.0",
+          "psr/http-factory": "^1.1"
+        },
+        "bin": [
+          "bin/execkernel"
+        ],
+        "license": "MIT",
+        "keywords": [
+          "workflow",
+          "graph",
+          "state-machine",
+          "rules",
+          "php"
+        ],
+        "version": "0.2.0",
+        "source": {
+          "type": "git",
+          "url": "https://github.com/exec-kernel/execkernel.git",
+          "reference": "ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59"
+        },
+        "dist": {
+          "type": "zip",
+          "url": "https://api.github.com/repos/exec-kernel/execkernel/zipball/ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
+          "reference": "ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
+          "shasum": ""
+        },
+        "support": {
+          "source": "https://github.com/exec-kernel/execkernel/tree/ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
+          "issues": "https://github.com/exec-kernel/execkernel/issues"
+        }
+      }
+    }
+  ],
+  "description": "HTTP API for ExecKernel, with SQLite-backed session persistence.",
+  "license": "MIT",
+  "archive": {
+    "exclude": [
+      "/.git",
+      "/.git/**",
+      "/.github",
+      "/.github/**",
+      "/ci",
+      "/ci/**",
+      "/vendor",
+      "/vendor/**",
+      "/node_modules",
+      "/node_modules/**",
+      "/**/node_modules",
+      "/**/node_modules/**",
+      "/Application/sdk/js/node_modules",
+      "/Application/sdk/js/node_modules/**",
+      "/.secrets",
+      "/.secrets/**",
+      "/auth.json",
+      "/.npmrc",
+      "/.env",
+      "/.env.*",
+      "!/.env.example",
+      "/.phpunit.result.cache",
+      "/.phpunit.cache",
+      "/.idea",
+      "/.idea/**"
+    ]
+  },
+  "homepage": "https://github.com/exec-kernel/execkernel-api",
+  "support": {
+    "issues": "https://github.com/exec-kernel/execkernel-api/issues",
+    "source": "https://github.com/exec-kernel/execkernel-api"
+  }
+}

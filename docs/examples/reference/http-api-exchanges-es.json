@@ -1,0 +1,385 @@
+[
+  {
+    "name": "inspect-code",
+    "request": {
+      "method": "POST",
+      "path": "/execkernel/graph/inspect",
+      "body": {
+        "flow": "learning-path"
+      },
+      "authenticated": true
+    },
+    "response": {
+      "http": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Trace-Id": "dd4a90c4899efd7944233685a70b4eaa"
+      },
+      "body": {
+        "nodes": [
+          {
+            "id": 10,
+            "isTerminal": false
+          },
+          {
+            "id": 20,
+            "isTerminal": true
+          },
+          {
+            "id": 30,
+            "isTerminal": true
+          }
+        ],
+        "edges": [
+          {
+            "id": 101,
+            "fromNode": 10,
+            "toNode": 20
+          },
+          {
+            "id": 102,
+            "fromNode": 10,
+            "toNode": 30
+          }
+        ],
+        "labels": [
+          {
+            "edgeId": 101,
+            "lang": "en",
+            "text": "Read the guide",
+            "description": null,
+            "extras": null
+          },
+          {
+            "edgeId": 101,
+            "lang": "es",
+            "text": "Leer la guía",
+            "description": null,
+            "extras": null
+          },
+          {
+            "edgeId": 102,
+            "lang": "en",
+            "text": "Practise in the browser",
+            "description": null,
+            "extras": null
+          },
+          {
+            "edgeId": 102,
+            "lang": "es",
+            "text": "Practicar en el navegador",
+            "description": null,
+            "extras": null
+          }
+        ],
+        "trace_id": "dd4a90c4899efd7944233685a70b4eaa"
+      }
+    }
+  },
+  {
+    "name": "start-es",
+    "request": {
+      "method": "POST",
+      "path": "/execkernel/session/start",
+      "body": {
+        "flow": "learning-path",
+        "lang": "es",
+        "context": {
+          "practiceEnabled": true
+        }
+      },
+      "authenticated": true
+    },
+    "response": {
+      "http": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Trace-Id": "b29d23919d6ef06f4c281b9d7fae0f3e"
+      },
+      "body": {
+        "session_id": "f657fc3d10e5b16f310b1c3b36b2fb75",
+        "state": {
+          "graph_code": "learning-path",
+          "flow_id": 7006,
+          "current_node": 10,
+          "context": {
+            "practiceEnabled": true
+          },
+          "history": {
+            "edges": [],
+            "nodes": [
+              10
+            ],
+            "overflow_policy": "preserve"
+          },
+          "created_at": 1796410364,
+          "updated_at": 1796410364,
+          "last_transition_at": 1796410364,
+          "graph_version": null,
+          "dsl_version": null
+        },
+        "payload": {
+          "type": "node",
+          "node_id": 10,
+          "title": "¿Cómo quieres aprender?",
+          "subtitle": null,
+          "description": "Elige una guía para leer o un ejercicio para practicar.",
+          "extras": {
+            "screen": "learning-choice"
+          },
+          "edges": [
+            {
+              "id": 101,
+              "from": 10,
+              "to": 20,
+              "labels": [
+                {
+                  "text": "Leer la guía",
+                  "description": null,
+                  "extras": null
+                }
+              ],
+              "enabled": true,
+              "disabled_reason": null,
+              "availability": "available"
+            },
+            {
+              "id": 102,
+              "from": 10,
+              "to": 30,
+              "labels": [
+                {
+                  "text": "Practicar en el navegador",
+                  "description": null,
+                  "extras": null
+                }
+              ],
+              "enabled": true,
+              "disabled_reason": null,
+              "availability": "available"
+            }
+          ]
+        },
+        "trace_id": "b29d23919d6ef06f4c281b9d7fae0f3e"
+      }
+    }
+  },
+  {
+    "name": "next-es",
+    "request": {
+      "method": "POST",
+      "path": "/execkernel/session/next",
+      "body": {
+        "session_id": "f657fc3d10e5b16f310b1c3b36b2fb75",
+        "edge_id": 101
+      },
+      "authenticated": true
+    },
+    "response": {
+      "http": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Trace-Id": "15d6f5956713d1f63aeff2b4ca879180"
+      },
+      "body": {
+        "session_id": "f657fc3d10e5b16f310b1c3b36b2fb75",
+        "state": {
+          "graph_code": "learning-path",
+          "flow_id": 7006,
+          "current_node": 20,
+          "context": {
+            "practiceEnabled": true
+          },
+          "history": {
+            "edges": [
+              101
+            ],
+            "nodes": [
+              10,
+              20
+            ],
+            "overflow_policy": "preserve"
+          },
+          "created_at": 1796410364,
+          "updated_at": 1796410364,
+          "last_transition_at": 1796410364,
+          "graph_version": null,
+          "dsl_version": null
+        },
+        "payload": {
+          "type": "terminal",
+          "node_id": 20,
+          "title": "Guía seleccionada",
+          "subtitle": null,
+          "description": null,
+          "extras": {
+            "mode": "guide"
+          },
+          "outputs": [
+            {
+              "type": "content",
+              "url": null,
+              "label": null,
+              "open_behavior": null,
+              "lang": "es",
+              "content": "Lee la guía a tu ritmo."
+            },
+            {
+              "type": "url",
+              "url": "https://example.org/learning/guide",
+              "label": "Abrir la guía",
+              "open_behavior": null,
+              "lang": "es",
+              "content": null
+            }
+          ]
+        },
+        "trace_id": "15d6f5956713d1f63aeff2b4ca879180"
+      }
+    }
+  },
+  {
+    "name": "resume-es",
+    "request": {
+      "method": "POST",
+      "path": "/execkernel/session/resume",
+      "body": {
+        "session_id": "f657fc3d10e5b16f310b1c3b36b2fb75"
+      },
+      "authenticated": true
+    },
+    "response": {
+      "http": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Trace-Id": "14a7a11d7dcf3f24974ecd73f869fc70"
+      },
+      "body": {
+        "session_id": "f657fc3d10e5b16f310b1c3b36b2fb75",
+        "state": {
+          "graph_code": "learning-path",
+          "flow_id": 7006,
+          "current_node": 20,
+          "context": {
+            "practiceEnabled": true
+          },
+          "history": {
+            "edges": [
+              101
+            ],
+            "nodes": [
+              10,
+              20
+            ],
+            "overflow_policy": "preserve"
+          },
+          "created_at": 1796410364,
+          "updated_at": 1796410364,
+          "last_transition_at": 1796410364,
+          "graph_version": null,
+          "dsl_version": null
+        },
+        "payload": {
+          "type": "terminal",
+          "node_id": 20,
+          "title": "Guía seleccionada",
+          "subtitle": null,
+          "description": null,
+          "extras": {
+            "mode": "guide"
+          },
+          "outputs": [
+            {
+              "type": "content",
+              "url": null,
+              "label": null,
+              "open_behavior": null,
+              "lang": "es",
+              "content": "Lee la guía a tu ritmo."
+            },
+            {
+              "type": "url",
+              "url": "https://example.org/learning/guide",
+              "label": "Abrir la guía",
+              "open_behavior": null,
+              "lang": "es",
+              "content": null
+            }
+          ]
+        },
+        "trace_id": "14a7a11d7dcf3f24974ecd73f869fc70"
+      }
+    }
+  },
+  {
+    "name": "status-es",
+    "request": {
+      "method": "GET",
+      "path": "/execkernel/sessions/f657fc3d10e5b16f310b1c3b36b2fb75/status",
+      "body": null,
+      "authenticated": true
+    },
+    "response": {
+      "http": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Trace-Id": "a2500964559f802c51d35dd26f8d1e89"
+      },
+      "body": {
+        "session_id": "f657fc3d10e5b16f310b1c3b36b2fb75",
+        "current_node": 20,
+        "node_status": "terminal",
+        "trace_id": "a2500964559f802c51d35dd26f8d1e89"
+      }
+    }
+  },
+  {
+    "name": "delete-es",
+    "request": {
+      "method": "DELETE",
+      "path": "/execkernel/session/f657fc3d10e5b16f310b1c3b36b2fb75",
+      "body": null,
+      "authenticated": true
+    },
+    "response": {
+      "http": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Trace-Id": "384ea68af0ed18ad5ba215f2e21c2fa0"
+      },
+      "body": {
+        "deleted": true,
+        "session_id": "f657fc3d10e5b16f310b1c3b36b2fb75",
+        "trace_id": "384ea68af0ed18ad5ba215f2e21c2fa0"
+      }
+    }
+  },
+  {
+    "name": "after-delete-es",
+    "request": {
+      "method": "POST",
+      "path": "/execkernel/session/resume",
+      "body": {
+        "session_id": "f657fc3d10e5b16f310b1c3b36b2fb75"
+      },
+      "authenticated": true
+    },
+    "response": {
+      "http": 400,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Trace-Id": "9546cadabec0970721c0dbfee5bdd2f1"
+      },
+      "body": {
+        "error": {
+          "code": "EK-INPUT-400",
+          "message": "Session not found.",
+          "details": {
+            "http": 400,
+            "trace_id": "9546cadabec0970721c0dbfee5bdd2f1"
+          }
+        }
+      }
+    }
+  }
+]

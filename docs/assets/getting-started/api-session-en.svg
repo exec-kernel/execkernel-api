@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="668" viewBox="0 0 440 668" role="img" aria-labelledby="title desc">
+<title id="title">Session data over HTTP</title><desc id="desc">The caller keeps a session identifier. The API uses the graph and saved session to validate the selected edge, saves node three and returns state and payload.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L6 3 L0 6 Z" fill="#1e4fd4"/></marker></defs>
+<rect x="1" y="1" width="438" height="666" rx="14" fill="#f8faff" stroke="#cbd8ef"/>
+<g font-family="Inter,system-ui,sans-serif" fill="#17243d">
+<text x="220" y="31" text-anchor="middle" font-size="21" font-weight="700">Session data over HTTP</text>
+<rect x="24" y="48" width="392" height="104" rx="10" fill="#eaf1ff" stroke="#99b8f0"/>
+<text x="44" y="77" font-size="20" font-weight="700">Your application</text>
+<text x="44" y="105" font-size="18">Keeps session_id with the order</text>
+<text x="44" y="132" font-size="18">Choice: edge_id = 20</text>
+<path d="M220 153 V193" fill="none" stroke="#1e4fd4" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="65" y="163" width="310" height="23" rx="5" fill="#f8faff"/>
+<text x="220" y="180" text-anchor="middle" font-size="17" fill="#1745a4">Bearer token + session_id</text>
+<rect x="16" y="205" width="408" height="297" rx="12" fill="#fff" stroke="#1e4fd4" stroke-width="2"/>
+<text x="36" y="235" font-size="21" font-weight="700" fill="#1745a4">ExecKernel API</text>
+<rect x="36" y="253" width="368" height="66" rx="8" fill="#f1f5fd" stroke="#cbd8ef"/>
+<text x="54" y="279" font-size="18" font-weight="700">Graph: delivery-options</text>
+<text x="54" y="304" font-size="17">Edges, conditions and content</text>
+<rect x="36" y="334" width="368" height="148" rx="8" fill="#f8faff" stroke="#cbd8ef"/>
+<text x="54" y="360" font-size="19" font-weight="700">Saved session · SQLite</text>
+<text x="118" y="389" text-anchor="middle" font-size="16">Before</text>
+<text x="322" y="389" text-anchor="middle" font-size="16">After</text>
+<rect x="54" y="399" width="128" height="43" rx="7" fill="#eef2f8" stroke="#b5c3da"/>
+<text x="118" y="427" text-anchor="middle" font-size="20" font-weight="700">Node 1</text>
+<path d="M193 420 H246" fill="none" stroke="#1e4fd4" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="258" y="399" width="128" height="43" rx="7" fill="#eaf1ff" stroke="#1e4fd4"/>
+<text x="322" y="427" text-anchor="middle" font-size="20" font-weight="700" fill="#1745a4">Node 3</text>
+<text x="220" y="466" text-anchor="middle" font-size="17">After validating edge 20</text>
+<path d="M220 503 V542" fill="none" stroke="#1e4fd4" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="24" y="554" width="392" height="94" rx="10" fill="#eaf1ff" stroke="#99b8f0"/>
+<text x="44" y="582" font-size="19" font-weight="700">Response for your application</text>
+<text x="44" y="609" font-size="18" font-family="ui-monospace,monospace">state.current_node = 3</text>
+<text x="44" y="635" font-size="18" font-family="ui-monospace,monospace">payload.type = terminal</text>
+</g></svg>

@@ -1,0 +1,4 @@
+/.github export-ignore
+/.github/** export-ignore
+/ci export-ignore
+/ci/** export-ignore

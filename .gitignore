@@ -1,0 +1,16 @@
+/.phpunit.cache/
+/vendor/
+/.idea/
+/.phpunit.result.cache
+/node_modules/
+.env
+.env.*
+!.env.example
+/auth.json
+/execkernel/
+
+# Runtime secrets and local deployment settings
+/.secrets/
+/.env
+/.env.*
+!/.env.example
