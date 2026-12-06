@@ -2,8 +2,11 @@
   "graph_code": "complex-demo",
   "root_node_id": 1,
   "graph_id": 2001,
-  "default_lang": "es",
-  "allowed_langs": ["es"],
+  "default_lang": "en",
+  "allowed_langs": [
+    "en",
+    "es"
+  ],
   "nodes": [
     {"id": 1, "is_terminal": false},
     {"id": 2, "is_terminal": false},
@@ -38,6 +41,23 @@
     {"id": 1110, "from": 11, "to": 12}
   ],
   "labels": [
+    {"edge_id": 110, "lang": "en", "text": "Start the guided path"},
+    {"edge_id": 120, "lang": "en", "text": "Start the fast path"},
+    {"edge_id": 210, "lang": "en", "text": "Adjust requirements"},
+    {"edge_id": 220, "lang": "en", "text": "Skip to options"},
+    {"edge_id": 310, "lang": "en", "text": "Review documentation"},
+    {"edge_id": 320, "lang": "en", "text": "Check availability"},
+    {"edge_id": 410, "lang": "en", "text": "Configure the channel"},
+    {"edge_id": 510, "lang": "en", "text": "Go to final validation"},
+    {"edge_id": 520, "lang": "en", "text": "Evaluate conditions"},
+    {"edge_id": 610, "lang": "en", "text": "Compare alternatives"},
+    {"edge_id": 620, "lang": "en", "text": "Review constraints"},
+    {"edge_id": 710, "lang": "en", "text": "Prepare delivery"},
+    {"edge_id": 810, "lang": "en", "text": "Complete the standard path"},
+    {"edge_id": 820, "lang": "en", "text": "Complete the optimized path"},
+    {"edge_id": 910, "lang": "en", "text": "Review outstanding items"},
+    {"edge_id": 1010, "lang": "en", "text": "Finish"},
+    {"edge_id": 1110, "lang": "en", "text": "Finish with follow-up"},
     {"edge_id": 110, "lang": "es", "text": "Arrancar por ruta guiada"},
     {"edge_id": 120, "lang": "es", "text": "Arrancar por ruta rápida"},
     {"edge_id": 210, "lang": "es", "text": "Ajustar requisitos"},
@@ -57,6 +77,102 @@
     {"edge_id": 1110, "lang": "es", "text": "Finalizar con seguimiento"}
   ],
   "metadata": [
+    {
+      "id": 1101,
+      "node_id": 1,
+      "lang": "en",
+      "title": "Start of the flow",
+      "subtitle": "Root node",
+      "description": "Choose an entry path for the complex flow."
+    },
+    {
+      "id": 1102,
+      "node_id": 2,
+      "lang": "en",
+      "title": "Initial requirements",
+      "subtitle": "Step 2",
+      "description": "Confirm requirements and decide whether you need additional options."
+    },
+    {
+      "id": 1103,
+      "node_id": 3,
+      "lang": "en",
+      "title": "Fast path",
+      "subtitle": "Step 2B",
+      "description": "Choose an accelerated path to reduce the number of steps."
+    },
+    {
+      "id": 1104,
+      "node_id": 4,
+      "lang": "en",
+      "title": "Configure requirements",
+      "subtitle": "Step 3",
+      "description": "Set key parameters before continuing."
+    },
+    {
+      "id": 1105,
+      "node_id": 5,
+      "lang": "en",
+      "title": "Available options",
+      "subtitle": "Step 3B",
+      "description": "Review alternatives and decide which path to follow."
+    },
+    {
+      "id": 1106,
+      "node_id": 6,
+      "lang": "en",
+      "title": "Preliminary validation",
+      "subtitle": "Step 3C",
+      "description": "Check availability or initial constraints."
+    },
+    {
+      "id": 1107,
+      "node_id": 7,
+      "lang": "en",
+      "title": "Support channel",
+      "subtitle": "Step 4",
+      "description": "Configure the channel for running the flow."
+    },
+    {
+      "id": 1108,
+      "node_id": 8,
+      "lang": "en",
+      "title": "Intermediate evaluation",
+      "subtitle": "Step 4B",
+      "description": "Review the selected options and decide how to proceed."
+    },
+    {
+      "id": 1109,
+      "node_id": 9,
+      "lang": "en",
+      "title": "Constraints",
+      "subtitle": "Step 4C",
+      "description": "Review additional constraints before completion."
+    },
+    {
+      "id": 1110,
+      "node_id": 10,
+      "lang": "en",
+      "title": "Preparation",
+      "subtitle": "Step 5",
+      "description": "Prepare the final data for the output."
+    },
+    {
+      "id": 1111,
+      "node_id": 11,
+      "lang": "en",
+      "title": "Follow-up",
+      "subtitle": "Step 5B",
+      "description": "Define the follow-up after delivery."
+    },
+    {
+      "id": 1112,
+      "node_id": 12,
+      "lang": "en",
+      "title": "Completion",
+      "subtitle": "Terminal node",
+      "description": "You have completed the complex flow."
+    },
     {
       "id": 101,
       "node_id": 1,
@@ -154,13 +270,19 @@
       "description": "Has completado el flujo complejo."
     }
   ],
-
   "outputs": [
     {
       "node_id": 12,
       "type": "content",
+      "label": "Final summary",
+      "content": "You have completed the complex flow, which contains 12 nodes and offers multiple paths.",
+      "lang": "en"
+    },
+    {
+      "node_id": 12,
+      "type": "content",
       "label": "Resumen final",
-      "content": "Se han recorrido más de 12 nodos con múltiples rutas de salida.",
+      "content": "Has completado el flujo complejo, que contiene 12 nodos y ofrece varias rutas.",
       "lang": "es"
     }
   ],

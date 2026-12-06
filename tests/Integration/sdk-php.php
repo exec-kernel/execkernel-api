@@ -15,7 +15,7 @@ function verify(bool $condition, string $message): void {
 $baseUrl = $argv[1] ?? throw new RuntimeException('Base URL required');
 $client = new ExecKernelHttpClient(new Config($baseUrl));
 $graph = $client->inspect('demo-flow');
-verify(count($graph->nodes) === 2 && count($graph->edges) === 1 && count($graph->labels) === 1, 'inspect');
+verify(count($graph->nodes) === 2 && count($graph->edges) === 1 && count($graph->labels) === 2, 'inspect');
 $session = $client->start('demo-flow');
 verify($session->nodeId === 1 && !$session->isTerminal, 'start without context');
 verify($client->status($session->sessionId)->nodeStatus === 'active', 'active status');

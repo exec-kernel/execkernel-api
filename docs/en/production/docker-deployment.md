@@ -172,7 +172,7 @@ SESSION_ID="$(python3 -c \
   "$OPS_DIR/session.json")"
 ```
 
-The response contains the generated `session_id` and `state.current_node: 1`. The catalogue's example text is Spanish, so this check requests `es`. Now choose its only edge:
+The response contains the generated `session_id` and `state.current_node: 1`. The catalogue's example is bilingual with English as the default. This check explicitly requests Spanish (`es`). Now choose its only edge:
 
 ```bash
 curl --fail-with-body --silent --show-error \

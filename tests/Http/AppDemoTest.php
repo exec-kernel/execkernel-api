@@ -58,6 +58,10 @@ final class AppDemoTest extends TestCase
         self::assertSame('demo-session', $body['session_id']);
         self::assertArrayHasKey('state', $body);
         self::assertArrayHasKey('payload', $body);
+        self::assertSame(
+            ($payload['lang'] ?? 'en') === 'en' ? 'Welcome to ExecKernel' : 'Bienvenido a ExecKernel',
+            $body['payload']['title'],
+        );
         self::assertArrayHasKey('trace_id', $body);
         self::assertSame($body['trace_id'], $response->getHeaderLine('X-Trace-Id'));
     }

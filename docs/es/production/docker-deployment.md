@@ -172,7 +172,7 @@ SESSION_ID="$(python3 -c \
   "$OPS_DIR/session.json")"
 ```
 
-La respuesta contiene el `session_id` generado y `state.current_node: 1`. Los textos del ejemplo del catálogo están en español, por eso esta comprobación solicita `es`. Elige ahora su única arista:
+La respuesta contiene el `session_id` generado y `state.current_node: 1`. El ejemplo del catálogo es bilingüe, con inglés por defecto. Esta comprobación solicita español de forma explícita (`es`). Elige ahora su única arista:
 
 ```bash
 curl --fail-with-body --silent --show-error \

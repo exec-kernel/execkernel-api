@@ -8,7 +8,7 @@ if (!baseUrl) throw new Error('Base URL required');
   const graph = await client.inspect();
   assert.equal(graph.nodes.length, 2);
   assert.equal(graph.edges.length, 1);
-  assert.equal(graph.labels.length, 1);
+  assert.equal(graph.labels.length, 2);
   const session = await client.startSession();
   assert.equal(session.currentPayload.nodeId, 1);
   assert.equal((await client.status(session.sessionId)).nodeStatus, 'active');

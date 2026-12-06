@@ -2,8 +2,9 @@
     "graph_code": "demo-flow",
     "root_node_id": 1,
     "graph_id": 1001,
-    "default_lang": "es",
+    "default_lang": "en",
     "allowed_langs": [
+        "en",
         "es"
     ],
     "nodes": [
@@ -26,11 +27,32 @@
     "labels": [
         {
             "edge_id": 10,
+            "lang": "en",
+            "text": "Continue with the demo"
+        },
+        {
+            "edge_id": 10,
             "lang": "es",
             "text": "Continuar con la demo"
         }
     ],
     "metadata": [
+        {
+            "id": 1100,
+            "node_id": 1,
+            "lang": "en",
+            "title": "Welcome to ExecKernel",
+            "subtitle": "Minimal demo",
+            "description": "Choose an option to proceed to the terminal node."
+        },
+        {
+            "id": 1200,
+            "node_id": 2,
+            "lang": "en",
+            "title": "End of the flow",
+            "subtitle": "Terminal node",
+            "description": "The final output is returned here."
+        },
         {
             "id": 100,
             "node_id": 1,
@@ -49,6 +71,13 @@
         }
     ],
     "outputs": [
+        {
+            "node_id": 2,
+            "type": "content",
+            "label": "Final message",
+            "content": "Thank you for trying the ExecKernel demo.",
+            "lang": "en"
+        },
         {
             "node_id": 2,
             "type": "content",
