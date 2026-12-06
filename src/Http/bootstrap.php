@@ -33,7 +33,6 @@ function createApp(
     $app = AppFactory::create();
 
     $sessionStore ??= new NullSessionStore();
-    $metricsRegistry ??= new EndpointMetricsRegistry();
 
     if ($shouldApplyRateLimit === null && is_array($rateLimitTargetEndpoints) && $rateLimitTargetEndpoints !== []) {
         $shouldApplyRateLimit = static function (ServerRequestInterface $request) use ($rateLimitTargetEndpoints): bool {
@@ -48,7 +47,9 @@ function createApp(
         $shouldApplyRateLimit,
     ));
     $app->add(new ExecKernelLoggingMiddleware());
-    $app->add(new ExecKernelMetricsMiddleware($metricsRegistry));
+    if ($metricsRegistry !== null) {
+        $app->add(new ExecKernelMetricsMiddleware($metricsRegistry));
+    }
     $app->add(new TraceIdMiddleware());
 
     $errorMiddleware = $app->addErrorMiddleware(false, false, false);

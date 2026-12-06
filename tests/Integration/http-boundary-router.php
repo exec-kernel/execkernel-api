@@ -19,4 +19,8 @@ $g=['graph_code'=>'wire-audit','graph_id'=>52,'graph_version'=>'1.2.0','dsl_vers
       ['edge_id'=>-10,'rule'=>'context_value','params'=>['key'=>'n','operator'=>'==','value'=>1.5]],
     ],
     'labels'=>[['edge_id'=>0,'lang'=>'es','text'=>'Continue'],['edge_id'=>-9,'lang'=>'es','text'=>'Integral float'],['edge_id'=>-10,'lang'=>'es','text'=>'Fractional float']]];
-ExecKernelApi\Http\createApp((new ExecKernelFactory())->build(),new ArrayGraphLoader($g),new PdoSessionStore(new PDO('sqlite:'.$db)))->run();
+$app = ExecKernelApi\Http\createApp((new ExecKernelFactory())->build(),new ArrayGraphLoader($g),new PdoSessionStore(new PDO('sqlite:'.$db)));
+$app->get('/healthz', static function ($request, $response) {
+    return $response;
+});
+$app->run();

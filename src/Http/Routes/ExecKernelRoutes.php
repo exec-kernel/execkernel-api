@@ -20,11 +20,10 @@ final class ExecKernelRoutes
         ExecKernel $engine,
         GraphLoaderInterface $loader,
         SessionStoreInterface $sessionStore,
-        EndpointMetricsRegistry $metricsRegistry,
+        ?EndpointMetricsRegistry $metricsRegistry = null,
     ): void {
         $sessionService = new ExecKernelSessionService($engine, $loader, $sessionStore);
         $controller = new ExecKernelController($sessionService);
-        $internalMetricsController = new InternalMetricsController($metricsRegistry);
 
         $app->group('/execkernel/session', function (\Slim\Routing\RouteCollectorProxy $group) use ($controller): void {
             $group->post('/start', [$controller, 'start']);
@@ -36,6 +35,10 @@ final class ExecKernelRoutes
         $app->post('/execkernel/graph/inspect', [$controller, 'inspect']);
         $app->get('/execkernel/sessions/{session_id}/status', [$controller, 'status']);
 
-        $app->get('/internal/metrics', [$internalMetricsController, 'index']);
+        if ($metricsRegistry !== null) {
+            $internalMetricsController = new InternalMetricsController($metricsRegistry);
+            $app->get('/internal/metrics', [$internalMetricsController, 'index'])
+                ->setName('execkernel.internal.metrics');
+        }
     }
 }

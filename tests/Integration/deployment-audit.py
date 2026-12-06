@@ -35,13 +35,19 @@ def call(method,path,data=None,*,auth=True,expected=200,paced=True,extra=None,ra
             elif 'trace_id' in b:assert b['trace_id']==t
             return r.status,b
         return r.status,None
+def assert_metrics_hidden():
+    for path in ['/internal/metrics','/%69nternal/metrics','/internal/%6detrics']:
+        for auth in [False, True]:
+            call('GET',path,auth=auth,expected=404)
+
 if mode=='seed':
     assert call('GET','/healthz',auth=False)[1]['status']=='ok'
     for path in ['/','/demo.js','/demo.css','/index.html']:
         call('GET',path,auth=False,expected=404)
     assert call('POST','/execkernel/session/start',{'flow':'demo-flow'},auth=False,expected=401)[1]['error']['code']=='EK-API-003'
     assert call('POST','/execkernel/session/start',{'flow':'demo-flow'},expected=401,extra={'Authorization':'Bearer synthetic-wrong'})[1]['error']['code']=='EK-API-003'
-    for path in ['/internal/metrics','/deploy/runtime.php','/vendor/autoload.php','/composer.lock','/.env','/database/migrations/001_create_execkernel_sessions.sql']:
+    assert_metrics_hidden()
+    for path in ['/deploy/runtime.php','/vendor/autoload.php','/composer.lock','/.env','/database/migrations/001_create_execkernel_sessions.sql']:
         call('GET',path,expected=404)
     assert call('POST','/execkernel/graph/inspect',{'flow':'unknown-fixture'},expected=404)[1]['error']['code']=='EK-FLOW-404'
     for trace in ['invalid trace', 'a'*129, 'one,two']:
@@ -64,7 +70,8 @@ elif mode in ('demo-on','demo-off'):
     assert call('GET','/healthz',auth=False)[1]['status']=='ok'
     for path in ['/','/demo.js','/demo.css']:
         call('GET',path,auth=False,expected=expected)
-    for path in ['/index.html','/internal/metrics','/deploy/runtime.php','/public/index.php','/src/Http/app_demo.php']:
+    assert_metrics_hidden()
+    for path in ['/index.html','/deploy/runtime.php','/public/index.php','/src/Http/app_demo.php']:
         call('GET',path,auth=False,expected=404)
     assert call('POST','/execkernel/session/start',{'flow':'demo-flow'},auth=False,expected=401)[1]['error']['code']=='EK-API-003'
     saved=json.loads((root/'state.json').read_text())

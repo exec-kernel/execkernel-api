@@ -20,7 +20,7 @@ The six engine-facing routes return HTTP **200** on success, including creation 
 | `POST /execkernel/graph/inspect` | JSON `flow`. | `{nodes, edges, labels}` |
 | `GET /execkernel/sessions/{session_id}/status` | Session ID in the path. | `{session_id, current_node, node_status?}` |
 
-The route registrar also adds `GET /internal/metrics`. The supplied deployment adds `GET /healthz` and blocks external metrics access. Their exact availability is described below.
+The route registrar adds `GET /internal/metrics` only when an endpoint metrics registry is explicitly supplied. The supplied deployment adds `GET /healthz` and blocks external metrics access. Their exact availability is described below.
 
 There are no graph-upload, replay or `session/navigate` routes in this application. The body field is `flow`, not `flow_id` or `graph_code`. Unknown body fields are ignored by these controllers; their presence does not enable another operation.
 
@@ -260,13 +260,13 @@ The supplied Nginx ingress adds its own JSON errors: oversized body 413 / `EK-IN
 
 | Surface | Effective contract |
 | --- | --- |
-| `createApp()` / route registration | Registers `GET /internal/metrics`. Without an added access layer, the route is callable. |
+| `createApp()` / route registration | Disabled by default (no route or collection). Explicit registry injection registers `GET /internal/metrics`, named `execkernel.internal.metrics`; the host must protect it. |
 | Deployment access middleware | Rejects `/internal/*` with application HTTP 404 before bearer evaluation. |
 | Supplied Nginx configuration | Does not forward `/internal/metrics` to PHP; it falls through to Nginx's own 404, outside the application JSON envelope. |
 | `deploy/runtime.php` | Adds `GET /healthz`, exempt from bearer authentication. |
 
 Metrics returns `counts`, `latency_totals`, `latency_counts` and `error_counts`, plus the normal trace decoration. The first three maps use keys such as `POST /execkernel/session/next 200`; error counts use method and endpoint without status. Counts are integers and latency totals are seconds. Empty PHP maps can serialize as `[]`. The response reflects measurements already recorded before its own handler completes.
 
-The registry and application rate limiter live in their PHP objects. The default limiter targets next/resume with 30 requests per 60 seconds per session; the supplied FPM deployment disables that limiter and uses ingress limiting. Metrics from a short-lived FPM application are not a cross-request collector, which is why deployment access blocks the internal route.
+The metrics response includes `Cache-Control: no-store`. The registry and application rate limiter live in their PHP objects. The default limiter targets next/resume with 30 requests per 60 seconds per session; the supplied FPM deployment disables that limiter and uses ingress limiting. Metrics from a short-lived FPM application are not a cross-request collector. The supplied runtime does not inject a registry, and deployment access blocks the internal route independently. See the [protected opt-in example](https://docs.execkernel.org/production/api-config-access-rate-limits/).
 
 Health returns `{"status":"ok","trace_id":"…"}` when its checks succeed. A graph-catalogue validation failure returns 503 with `status: "unavailable"`; a bootstrap failure returns the service-unavailable error envelope. Health describes service readiness, not whether a particular saved session can resume. [SQLite backup, recovery and health](https://docs.execkernel.org/production/sqlite-backup-recovery-health/) explains that operational distinction.

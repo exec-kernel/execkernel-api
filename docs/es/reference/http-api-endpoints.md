@@ -20,7 +20,7 @@ Las seis rutas del motor devuelven HTTP **200** cuando la operación tiene éxit
 | `POST /execkernel/graph/inspect` | JSON `flow`. | `{nodes, edges, labels}` |
 | `GET /execkernel/sessions/{session_id}/status` | ID de sesión en la ruta. | `{session_id, current_node, node_status?}` |
 
-El registro de rutas también añade `GET /internal/metrics`. El despliegue suministrado añade `GET /healthz` y bloquea el acceso externo a métricas. Su disponibilidad concreta se describe más abajo.
+El registro de rutas solo añade `GET /internal/metrics` si se proporciona explícitamente un registro de métricas HTTP. El despliegue suministrado añade `GET /healthz` y bloquea el acceso externo a métricas. Su disponibilidad concreta se describe más abajo.
 
 Esta aplicación no tiene rutas de carga de grafos, replay ni `session/navigate`. El campo del cuerpo es `flow`, no `flow_id` ni `graph_code`. Los controladores ignoran campos desconocidos; incluirlos no activa otra operación.
 
@@ -260,13 +260,13 @@ El Nginx suministrado añade sus errores JSON: cuerpo excesivo 413 / `EK-INPUT-4
 
 | Superficie | Contrato efectivo |
 | --- | --- |
-| `createApp()` / registro de rutas | Registra `GET /internal/metrics`. Sin una capa de acceso añadida, la ruta se puede consultar. |
+| `createApp()` / registro de rutas | Desactivado por defecto (sin ruta ni recogida). Inyectar un registro explícitamente añade `GET /internal/metrics`, llamada `execkernel.internal.metrics`; el integrador debe protegerla. |
 | Middleware de acceso del despliegue | Rechaza `/internal/*` con HTTP 404 de aplicación antes de evaluar bearer. |
 | Configuración Nginx suministrada | No reenvía `/internal/metrics` a PHP; devuelve el 404 propio de Nginx, fuera del envelope JSON de la aplicación. |
 | `deploy/runtime.php` | Añade `GET /healthz`, exento de autenticación bearer. |
 
 Métricas devuelve `counts`, `latency_totals`, `latency_counts` y `error_counts`, además de la traza normal. Los tres primeros mapas utilizan claves como `POST /execkernel/session/next 200`; los errores utilizan método y endpoint sin estado. Los contadores son enteros y los totales de latencia se expresan en segundos. Los mapas PHP vacíos pueden serializarse como `[]`. La respuesta refleja medidas registradas antes de que termine su propio handler.
 
-El registro y el limitador de aplicación viven en sus objetos PHP. El limitador por defecto se aplica a next/resume con 30 peticiones por 60 segundos y sesión; el despliegue FPM suministrado lo desactiva y limita en el ingreso. Las métricas de una aplicación FPM de vida corta no forman un colector entre peticiones, por lo que el acceso del despliegue bloquea la ruta interna.
+La respuesta de métricas incluye `Cache-Control: no-store`. El registro y el limitador de aplicación viven en sus objetos PHP. El limitador por defecto se aplica a next/resume con 30 peticiones por 60 segundos y sesión; el despliegue FPM suministrado lo desactiva y limita en el ingreso. Las métricas de una aplicación FPM de vida corta no forman un colector entre peticiones. El runtime suministrado no inyecta un registro y el acceso del despliegue bloquea independientemente la ruta interna. Consulta el [ejemplo de activación protegida](https://docs.execkernel.org/es/production/api-config-access-rate-limits/).
 
 Salud devuelve `{"status":"ok","trace_id":"…"}` cuando pasan sus comprobaciones. Un fallo de validación del catálogo devuelve 503 con `status: "unavailable"`; un fallo de arranque devuelve el envelope de servicio no disponible. Salud describe la disponibilidad del servicio, no si una sesión guardada concreta puede recuperarse. [Backup, recuperación y salud de SQLite](https://docs.execkernel.org/es/production/sqlite-backup-recovery-health/) explica esa diferencia operativa.

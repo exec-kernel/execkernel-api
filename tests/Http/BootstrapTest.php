@@ -127,24 +127,30 @@ final class BootstrapTest extends TestCase
 
     public function testExceptionMiddlewareWrapsHttpStack(): void
     {
-        $stack = $this->resolveMiddlewareStack($this->app);
+        foreach ([null, new EndpointMetricsRegistry()] as $registry) {
+            $stack = $this->resolveMiddlewareStack($this->buildApp($registry));
 
-        $exceptionIndex = array_search(ExecKernelExceptionMiddleware::class, $stack, true);
-        $traceIndex = array_search(TraceIdMiddleware::class, $stack, true);
-        $metricsIndex = array_search(ExecKernelMetricsMiddleware::class, $stack, true);
-        $loggingIndex = array_search(ExecKernelLoggingMiddleware::class, $stack, true);
-        $rateLimitIndex = array_search(ExecKernelRateLimitMiddleware::class, $stack, true);
+            $exceptionIndex = array_search(ExecKernelExceptionMiddleware::class, $stack, true);
+            $traceIndex = array_search(TraceIdMiddleware::class, $stack, true);
+            $metricsIndex = array_search(ExecKernelMetricsMiddleware::class, $stack, true);
+            $loggingIndex = array_search(ExecKernelLoggingMiddleware::class, $stack, true);
+            $rateLimitIndex = array_search(ExecKernelRateLimitMiddleware::class, $stack, true);
 
-        self::assertNotFalse($exceptionIndex);
-        self::assertNotFalse($traceIndex);
-        self::assertNotFalse($metricsIndex);
-        self::assertNotFalse($loggingIndex);
-        self::assertNotFalse($rateLimitIndex);
-
-        self::assertLessThan($metricsIndex, $traceIndex);
-        self::assertLessThan($loggingIndex, $metricsIndex);
-        self::assertLessThan($rateLimitIndex, $loggingIndex);
-        self::assertLessThan($exceptionIndex, $rateLimitIndex);
+            self::assertNotFalse($exceptionIndex);
+            self::assertNotFalse($traceIndex);
+            self::assertNotFalse($loggingIndex);
+            self::assertNotFalse($rateLimitIndex);
+            if ($registry === null) {
+                self::assertFalse($metricsIndex);
+                self::assertLessThan($loggingIndex, $traceIndex);
+            } else {
+                self::assertNotFalse($metricsIndex);
+                self::assertLessThan($metricsIndex, $traceIndex);
+                self::assertLessThan($loggingIndex, $metricsIndex);
+            }
+            self::assertLessThan($rateLimitIndex, $loggingIndex);
+            self::assertLessThan($exceptionIndex, $rateLimitIndex);
+        }
     }
 
     public function testStartRouteReturnsOk(): void

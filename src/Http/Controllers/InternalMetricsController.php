@@ -25,6 +25,7 @@ final class InternalMetricsController
 
         $response->getBody()->write((string) json_encode($payload, JSON_THROW_ON_ERROR));
 
-        return $response->withHeader('Content-Type', 'application/json');
+        return $response->withHeader('Content-Type', 'application/json')
+            ->withHeader('Cache-Control', 'no-store');
     }
 }

@@ -15,8 +15,12 @@ if ($db === false || $db === '') {
 }
 $pdo = new PDO('sqlite:' . $db);
 $config = require dirname(__DIR__, 2) . '/resources/graphs/demo.php';
-ExecKernelApi\Http\createApp(
+$app = ExecKernelApi\Http\createApp(
     (new ExecKernelFactory())->build(),
     new ArrayGraphLoader($config['graph']),
     new PdoSessionStore($pdo),
-)->run();
+);
+$app->get('/healthz', static function ($request, $response) {
+    return $response;
+});
+$app->run();

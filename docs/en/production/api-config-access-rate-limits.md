@@ -58,7 +58,19 @@ In the supplied deployment, `GET /healthz` is accessible without the service tok
 
 `/internal/metrics` is unavailable through this deployment. Nginx does not forward `/internal/`, and [`DeploymentAccessMiddleware`](https://github.com/exec-kernel/execkernel-api/blob/8dda949b3cb0cc5c3df2756d55fe3f3d7d343b4c/src/Http/Middleware/DeploymentAccessMiddleware.php) also returns `404` for that prefix, even with a valid token. Passing the deployment token does not enable an internal metrics endpoint.
 
-The reusable `createApp()` bootstrap is a different integration boundary. It registers `/internal/metrics` but does **not** install `DeploymentAccessMiddleware` or an internal credential check. If your application exposes that route, supply its authentication and restrict its network access yourself. There is no built-in separate metrics password to configure. [Metrics and operational monitoring](https://docs.execkernel.org/production/metrics-monitoring/) explains the registry's lifetime and what its counters mean.
+The reusable `createApp()` bootstrap is a different integration boundary. HTTP metrics are disabled by default: omit `metricsRegistry` or pass `null` and the application neither installs the metrics middleware nor registers `GET /internal/metrics`. To enable both explicitly, inject an `EndpointMetricsRegistry` instance. The dependency-array bootstrap `src/Http/app.php` accepts the equivalent `metrics_registry` entry.
+
+The opt-in registers a route named `execkernel.internal.metrics`; it does not install deployment authentication or a metrics credential check. Restrict its network access and protect the route before serving requests outside a trusted local environment. Metrics reveal request volumes, errors and latency patterns even though their labels do not contain raw session identifiers. Use your existing access layer or a separate collector credential over TLS or a trusted private network.
+
+For a concrete route-scoped example, download [protected-internal-metrics.php](https://docs.execkernel.org/examples/production/protected-internal-metrics.php). It returns a factory that enables metrics and installs a Bearer check on the named route itself. Supply a separate random secret from your own configuration or secret manager, not a hardcoded value. After loading the API's Composer autoloader and bootstrap, use your existing engine, loader and store:
+
+```php
+$makeApp = require 'protected-internal-metrics.php';
+$app = $makeApp($engine, $loader, $sessionStore, $metricsToken);
+// Install your application's normal access controls before serving requests.
+```
+
+This example protects only the metrics route; it is not authentication for the rest of the API, and it does not introduce an API setting or an authorization system. The supplied Docker deployment deliberately leaves metrics disabled and blocks that route even if a service token is supplied. [Metrics and operational monitoring](https://docs.execkernel.org/production/metrics-monitoring/) explains registry lifetime and why it is not a shared collector across FPM requests.
 
 ## Choose the request limit for the actual host
 

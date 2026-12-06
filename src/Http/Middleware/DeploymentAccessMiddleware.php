@@ -28,8 +28,10 @@ final class DeploymentAccessMiddleware implements MiddlewareInterface
         if ($path === '/healthz' && $request->getMethod() === 'GET') {
             return $handler->handle($request);
         }
-        // The in-memory metrics registry is not a cross-request collector under FPM.
-        if (str_starts_with($path, '/internal/')) {
+        // Slim resolves percent-encoded paths. Apply the same decoding to
+        // the internal-route exclusion before evaluating credentials.
+        // The in-memory registry is not a cross-request collector under FPM.
+        if (str_starts_with(rawurldecode($path), '/internal/')) {
             return $this->error($request, 404, 'EK-FLOW-404', 'Not Found');
         }
         $headers = $request->getHeader('Authorization');

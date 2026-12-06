@@ -12,9 +12,10 @@ trap cleanup EXIT
 port="$(docker port "$container" 8080/tcp | sed 's/.*://')"
 url="http://127.0.0.1:$port"
 for attempt in $(seq 1 30); do
-  if curl -fsS "$url/internal/metrics" >/dev/null 2>&1; then break; fi
+  if curl -fsS "$url/healthz" >/dev/null 2>&1; then break; fi
   sleep 0.2
 done
-curl -fsS "$url/internal/metrics" >/dev/null
+curl -fsS "$url/healthz" >/dev/null
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$url/internal/metrics")" = 404
 docker exec "$container" php tests/Integration/sdk-php.php http://127.0.0.1:8080
 node tests/Integration/sdk-js.cjs "$url"

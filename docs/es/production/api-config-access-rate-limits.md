@@ -58,7 +58,19 @@ En el despliegue suministrado, `GET /healthz` es accesible sin el token del serv
 
 `/internal/metrics` no está disponible a través de este despliegue. Nginx no reenvía `/internal/` y [`DeploymentAccessMiddleware`](https://github.com/exec-kernel/execkernel-api/blob/8dda949b3cb0cc5c3df2756d55fe3f3d7d343b4c/src/Http/Middleware/DeploymentAccessMiddleware.php) también devuelve `404` para ese prefijo, incluso con un token válido. Enviar el token del despliegue no habilita un endpoint de métricas internas.
 
-El bootstrap reutilizable `createApp()` establece otro límite de integración. Registra `/internal/metrics`, pero **no** instala `DeploymentAccessMiddleware` ni una comprobación de credencial interna. Si tu aplicación expone esa ruta, debes añadir su autenticación y restringir su acceso de red. No existe una contraseña independiente de métricas incorporada que puedas configurar. [Métricas y monitorización operativa](https://docs.execkernel.org/es/production/metrics-monitoring/) explica la duración del registro y qué significan sus contadores.
+El bootstrap reutilizable `createApp()` establece otro límite de integración. Las métricas HTTP están desactivadas por defecto: si omites `metricsRegistry` o pasas `null`, la aplicación no instala el middleware de métricas ni registra `GET /internal/metrics`. Para habilitar ambos explícitamente, inyecta una instancia de `EndpointMetricsRegistry`. El bootstrap mediante array de dependencias `src/Http/app.php` admite la entrada equivalente `metrics_registry`.
+
+La activación registra una ruta llamada `execkernel.internal.metrics`, pero no instala la autenticación del despliegue ni una comprobación de credencial de métricas. Restringe su acceso de red y protege la ruta antes de atender peticiones fuera de un entorno local de confianza. Las métricas revelan volúmenes de peticiones, errores y patrones de latencia, aunque sus etiquetas no contienen identificadores de sesión originales. Utiliza tu capa de acceso existente o una credencial independiente del recolector mediante TLS o una red privada de confianza.
+
+Como ejemplo concreto de protección de ruta, descarga [protected-internal-metrics.php](https://docs.execkernel.org/examples/production/protected-internal-metrics.php). Devuelve una factoría que habilita las métricas e instala una comprobación Bearer en la propia ruta identificada por su nombre. Proporciona un secreto aleatorio independiente desde tu configuración o gestor de secretos, no un valor fijo en el código. Después de cargar el autoloader de Composer y el bootstrap de la API, utiliza tu motor, cargador y almacén existentes:
+
+```php
+$makeApp = require 'protected-internal-metrics.php';
+$app = $makeApp($engine, $loader, $sessionStore, $metricsToken);
+// Install your application's normal access controls before serving requests.
+```
+
+Este ejemplo protege solo la ruta de métricas: no autentica el resto de la API ni introduce un ajuste de la API o un sistema de autorización. El despliegue Docker suministrado deja las métricas desactivadas y bloquea esa ruta incluso si se proporciona el token del servicio. [Métricas y monitorización operativa](https://docs.execkernel.org/es/production/metrics-monitoring/) explica la duración del registro y por qué no es un recolector compartido entre peticiones FPM.
 
 ## Elige el límite de peticiones según cómo se aloja la API
 

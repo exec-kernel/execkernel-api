@@ -178,6 +178,16 @@ final class AppEntrypointTest extends TestCase
         self::assertSame($sessionStore, $this->resolveSessionStore($app));
     }
 
+    public function testMetricsAreDisabledWhenRegistryIsOmittedOrNull(): void
+    {
+        foreach ([[], ['metrics_registry' => null]] as $overrides) {
+            $app = $this->loadApp($this->buildDependencies($overrides));
+            self::assertNull($this->resolveMetricsRegistry($app));
+            $patterns = array_map(static fn ($route) => $route->getPattern(), $app->getRouteCollector()->getRoutes());
+            self::assertNotContains('/internal/metrics', $patterns);
+        }
+    }
+
     public function testUsesInjectedEndpointMetricsRegistry(): void
     {
         $metricsRegistry = new EndpointMetricsRegistry();
@@ -280,7 +290,7 @@ final class AppEntrypointTest extends TestCase
         throw new \RuntimeException('Unable to resolve rate limit middleware from middleware stack.');
     }
 
-    private function resolveMetricsRegistry(App $app): EndpointMetricsRegistry
+    private function resolveMetricsRegistry(App $app): ?EndpointMetricsRegistry
     {
         $dispatcher = $app->getMiddlewareDispatcher();
         $dispatcherReflection = new \ReflectionObject($dispatcher);
@@ -314,6 +324,6 @@ final class AppEntrypointTest extends TestCase
             $tip = $nextProperty->getValue($tip);
         }
 
-        throw new \RuntimeException('Unable to resolve metrics registry from middleware stack.');
+        return null;
     }
 }
