@@ -134,7 +134,7 @@ The deployment access middleware returns HTTP `401`. Its JSON body has this shap
 {
   "error": {
     "code": "EK-API-003",
-    "message": "No autorizado.",
+    "message": "Unauthorized.",
     "details": {"http":401,"trace_id":"<request-trace>"}
   }
 }

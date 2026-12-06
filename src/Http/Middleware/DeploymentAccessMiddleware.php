@@ -36,7 +36,7 @@ final class DeploymentAccessMiddleware implements MiddlewareInterface
         $authorization = count($headers) === 1 ? $headers[0] : '';
         if (!preg_match('/^Bearer ([A-Za-z0-9_-]+)$/iD', $authorization, $matches)
             || !hash_equals($this->token, $matches[1])) {
-            return $this->error($request, 401, 'EK-API-003', 'No autorizado.')
+            return $this->error($request, 401, 'EK-API-003', 'Unauthorized.')
                 ->withHeader('WWW-Authenticate', 'Bearer realm="ExecKernel"');
         }
         return $handler->handle($request);

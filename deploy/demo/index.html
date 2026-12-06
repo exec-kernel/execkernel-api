@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>ExecKernel · Demo privada</title>
+  <title>ExecKernel · Private demo</title>
   <link rel="stylesheet" href="/demo.css">
   <script src="/demo.js" defer></script>
 </head>
@@ -12,31 +12,31 @@
   <main>
     <header>
       <p class="eyebrow">ExecKernel / API</p>
-      <h1>Un flujo. Un estado. Una decisión.</h1>
-      <p class="lede">Demostración del motor de navegación sobre grafos. Las transiciones y el estado los resuelve el servidor.</p>
-      <span class="tag">Entorno privado</span>
+      <h1>One flow. One state. One decision.</h1>
+      <p class="lede">Graph-based navigation engine demo. The server resolves transitions and state.</p>
+      <span class="tag">Private environment</span>
     </header>
     <section class="panel connection">
-      <h2>Conexión</h2>
+      <h2>Connection</h2>
       <div class="fields">
-        <label>Token de acceso<input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Token de despliegue"></label>
-        <label>Código del grafo<input id="graph" type="text" value="complex-demo" list="graph-examples" spellcheck="false"><datalist id="graph-examples"><option value="demo-flow">Demo mínima</option><option value="complex-demo">Demo ramificada</option></datalist></label>
+        <label>Access token<input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Deployment token"></label>
+        <label>Graph code<input id="graph" type="text" value="complex-demo" list="graph-examples" spellcheck="false"><datalist id="graph-examples"><option value="demo-flow">Minimal demo</option><option value="complex-demo">Branching demo</option></datalist></label>
       </div>
-      <div class="actions"><button id="connect">Conectar e inspeccionar</button><button id="disconnect" class="secondary" disabled>Desconectar</button></div>
-      <p class="muted">El token permanece en memoria durante esta pestaña; no se almacena en el navegador.</p>
-      <p id="notice" role="status" aria-live="polite">Introduce el token para comenzar.</p>
+      <div class="actions"><button id="connect">Connect and inspect</button><button id="disconnect" class="secondary" disabled>Disconnect</button></div>
+      <p class="muted">The token stays in memory in this tab; it is not saved in browser storage.</p>
+      <p id="notice" role="status" aria-live="polite">Enter the token to get started.</p>
     </section>
     <div class="columns">
       <section class="panel">
-        <div class="section-head"><h2>Grafo</h2><span id="counts" class="muted">Sin cargar</span></div>
-        <div id="graph-view" class="graph"><p class="muted">Los nodos, transiciones y etiquetas aparecerán aquí.</p></div>
+        <div class="section-head"><h2>Graph</h2><span id="counts" class="muted">Not loaded</span></div>
+        <div id="graph-view" class="graph"><p class="muted">Nodes, transitions and labels will appear here.</p></div>
       </section>
       <section class="panel">
-        <h2>Sesión</h2>
-        <div class="actions"><button id="start" disabled>Iniciar</button><button id="status" class="secondary" disabled>Estado</button><button id="resume" class="secondary" disabled>Reanudar</button><button id="destroy" class="secondary" disabled>Eliminar</button></div>
-        <label class="session-label">Identificador de sesión<input id="session" autocomplete="off" spellcheck="false" placeholder="ID de sesión persistida"></label>
-        <div id="node" class="node"><p class="muted">Todavía no hay una sesión activa.</p></div>
-        <h3>Respuesta del servidor</h3>
+        <h2>Session</h2>
+        <div class="actions"><button id="start" disabled>Start</button><button id="status" class="secondary" disabled>Status</button><button id="resume" class="secondary" disabled>Resume</button><button id="destroy" class="secondary" disabled>Delete</button></div>
+        <label class="session-label">Session ID<input id="session" autocomplete="off" spellcheck="false" placeholder="Persisted session ID"></label>
+        <div id="node" class="node"><p class="muted">No active session yet.</p></div>
+        <h3>Server response</h3>
         <pre id="response" tabindex="0">—</pre>
       </section>
     </div>

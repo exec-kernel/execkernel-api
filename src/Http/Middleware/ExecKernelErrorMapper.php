@@ -50,19 +50,19 @@ final class ExecKernelErrorMapper
         }
 
         if ($exception instanceof SessionPersistenceConflictException) {
-            return ['code'=>'EK-STATE-007','http'=>409,'message'=>'Conflicto al persistir SessionState.'];
+            return ['code'=>'EK-STATE-007','http'=>409,'message'=>'SessionState persistence conflict.'];
         }
         if ($exception instanceof SessionIntegrityException) {
-            return ['code'=>'EK-SEC-SES-001','http'=>409,'message'=>'Fallo de integridad en la sesión.'];
+            return ['code'=>'EK-SEC-SES-001','http'=>409,'message'=>'Session integrity check failed.'];
         }
         if ($exception instanceof InvalidContextKeyException) {
-            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Clave de contexto inválida o prohibida.'];
+            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Invalid or forbidden context key.'];
         }
         if ($exception instanceof ContextLimitExceededException) {
-            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Context excede el límite permitido.'];
+            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Context exceeds the allowed limit.'];
         }
         if ($exception instanceof UnknownLanguageException) {
-            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Idioma no reconocido.'];
+            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Unrecognized language.'];
         }
         if ($exception instanceof HttpBadRequestException
             || $exception instanceof \InvalidArgumentException
@@ -96,7 +96,7 @@ final class ExecKernelErrorMapper
         }
 
         if ($exception instanceof FlowNotFoundException) {
-            return ['code' => 'EK-FLOW-404', 'http' => 404, 'message' => 'Flow no encontrado.'];
+            return ['code' => 'EK-FLOW-404', 'http' => 404, 'message' => 'Flow not found.'];
         }
 
         // ArrayGraphLoader distinguishes a graph identifier mismatch via these context keys.
@@ -105,11 +105,11 @@ final class ExecKernelErrorMapper
             && array_key_exists('graph_code', $exception->context)
             && array_key_exists('payload_graph_code', $exception->context)
         ) {
-            return ['code' => 'EK-FLOW-404', 'http' => 404, 'message' => 'Flow no encontrado.'];
+            return ['code' => 'EK-FLOW-404', 'http' => 404, 'message' => 'Flow not found.'];
         }
 
         if ($exception instanceof NodeNotFoundException) {
-            return ['code' => 'EK-NODE-404', 'http' => 404, 'message' => 'Nodo destino no corresponde.'];
+            return ['code' => 'EK-NODE-404', 'http' => 404, 'message' => 'Target node does not match.'];
         }
 
         if ($exception instanceof EdgeNotFoundException
@@ -117,16 +117,16 @@ final class ExecKernelErrorMapper
             || $exception instanceof InvalidEdgeException
             || $exception instanceof InvalidEdgeSelectionException
         ) {
-            $message = $exception instanceof EdgeNotFoundException ? 'Edge no encontrado.'
-                : ($exception instanceof EdgeNotAllowedException ? 'Edge no permitido desde el nodo actual.' : 'Edge inválido para el nodo actual.');
+            $message = $exception instanceof EdgeNotFoundException ? 'Edge not found.'
+                : ($exception instanceof EdgeNotAllowedException ? 'Edge is not allowed from the current node.' : 'Invalid edge for the current node.');
             if ($exception instanceof InvalidEdgeException) {
                 $reason = $exception->context['reason'] ?? null;
                 if ($reason === 'edge_not_found') {
-                    $message = 'Edge no encontrado.';
+                    $message = 'Edge not found.';
                 }
             }
             if ($exception instanceof InvalidEdgeSelectionException) {
-                $message = 'Edge inválido para el nodo actual.';
+                $message = 'Invalid edge for the current node.';
             }
 
             return ['code' => 'EK-EDGE-404', 'http' => 400, 'message' => $message];
@@ -137,7 +137,7 @@ final class ExecKernelErrorMapper
             || $exception instanceof DirectCycleException
             || $exception instanceof InfiniteLoopRiskException
         ) {
-            $message = 'Edge repetido en la sesión.';
+            $message = 'Edge repeated in the session.';
 
             return ['code' => 'EK-CYCLE-001', 'http' => 409, 'message' => $message];
         }
@@ -148,7 +148,7 @@ final class ExecKernelErrorMapper
             || $exception instanceof ForbiddenEdgePolicyException
             || $exception instanceof EdgeConditionBlockedException
         ) {
-            return ['code' => 'EK-RULE-403', 'http' => 403, 'message' => 'Edge bloqueado por condiciones de seguridad.'];
+            return ['code' => 'EK-RULE-403', 'http' => 403, 'message' => 'Edge blocked by security conditions.'];
         }
 
         if ($exception instanceof HttpException) {

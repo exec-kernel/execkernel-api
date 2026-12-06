@@ -83,7 +83,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-NODE-404', $mapping['code']);
         self::assertSame(404, $mapping['http']);
-        self::assertSame('Nodo destino no corresponde.', $mapping['message']);
+        self::assertSame('Target node does not match.', $mapping['message']);
     }
 
     public function testMapsInvalidEdgeToFeEdge404(): void
@@ -93,7 +93,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-EDGE-404', $mapping['code']);
         self::assertSame(400, $mapping['http']);
-        self::assertSame('Edge no encontrado.', $mapping['message']);
+        self::assertSame('Edge not found.', $mapping['message']);
     }
 
     public function testMapsEdgeNotFoundToFeEdge404(): void
@@ -102,7 +102,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-EDGE-404', $mapping['code']);
         self::assertSame(400, $mapping['http']);
-        self::assertSame('Edge no encontrado.', $mapping['message']);
+        self::assertSame('Edge not found.', $mapping['message']);
     }
 
     public function testMapsEdgeNotAllowedToFeEdge404(): void
@@ -111,7 +111,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-EDGE-404', $mapping['code']);
         self::assertSame(400, $mapping['http']);
-        self::assertSame('Edge no permitido desde el nodo actual.', $mapping['message']);
+        self::assertSame('Edge is not allowed from the current node.', $mapping['message']);
     }
 
     public function testMapsInvalidEdgeSelectionToFeEdge404(): void
@@ -120,7 +120,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-EDGE-404', $mapping['code']);
         self::assertSame(400, $mapping['http']);
-        self::assertSame('Edge inválido para el nodo actual.', $mapping['message']);
+        self::assertSame('Invalid edge for the current node.', $mapping['message']);
     }
 
     public function testMapsCycleErrorsToFeCycle001(): void
@@ -129,7 +129,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-CYCLE-001', $mapping['code']);
         self::assertSame(409, $mapping['http']);
-        self::assertSame('Edge repetido en la sesión.', $mapping['message']);
+        self::assertSame('Edge repeated in the session.', $mapping['message']);
     }
 
     public function testMapsRuleErrorsToFeRule403(): void
@@ -138,7 +138,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-RULE-403', $mapping['code']);
         self::assertSame(403, $mapping['http']);
-        self::assertSame('Edge bloqueado por condiciones de seguridad.', $mapping['message']);
+        self::assertSame('Edge blocked by security conditions.', $mapping['message']);
     }
 
     public function testMapsRuleFailureToFeRule403(): void
@@ -147,7 +147,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-RULE-403', $mapping['code']);
         self::assertSame(403, $mapping['http']);
-        self::assertSame('Edge bloqueado por condiciones de seguridad.', $mapping['message']);
+        self::assertSame('Edge blocked by security conditions.', $mapping['message']);
     }
 
     public function testMapsEdgeConditionBlockedToFeRule403(): void
@@ -156,7 +156,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-RULE-403', $mapping['code']);
         self::assertSame(403, $mapping['http']);
-        self::assertSame('Edge bloqueado por condiciones de seguridad.', $mapping['message']);
+        self::assertSame('Edge blocked by security conditions.', $mapping['message']);
     }
 
     public function testMapsForbiddenEdgePolicyToFeRule403(): void
@@ -165,7 +165,7 @@ final class ExecKernelErrorMapperTest extends TestCase
 
         self::assertSame('EK-RULE-403', $mapping['code']);
         self::assertSame(403, $mapping['http']);
-        self::assertSame('Edge bloqueado por condiciones de seguridad.', $mapping['message']);
+        self::assertSame('Edge blocked by security conditions.', $mapping['message']);
     }
 
     public function testMapsUnknownErrorsToFeEngine500(): void

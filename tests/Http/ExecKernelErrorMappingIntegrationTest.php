@@ -159,7 +159,7 @@ final class ExecKernelErrorMappingIntegrationTest extends TestCase
 
         self::assertSame(400, $response->getStatusCode());
         self::assertSame('EK-EDGE-404', $payload['error']['code']);
-        self::assertSame('Edge no encontrado.', $payload['error']['message']);
+        self::assertSame('Edge not found.', $payload['error']['message']);
         self::assertSame(400, $payload['error']['details']['http']);
         self::assertArrayHasKey('trace_id', $payload['error']['details']);
         self::assertSame($payload['error']['details']['trace_id'], $response->getHeaderLine('X-Trace-Id'));

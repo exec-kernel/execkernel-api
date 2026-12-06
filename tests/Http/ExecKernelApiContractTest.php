@@ -59,7 +59,7 @@ final class ExecKernelApiContractTest extends TestCase
     public function testStartUnknownArrayGraphUsesNotFoundContract(): void
     {
         $response = $this->app->handle($this->jsonRequest('POST', '/execkernel/session/start', ['flow' => 'unknown-flow']));
-        $this->assertErrorResponse($response, 'EK-FLOW-404', 'Flow no encontrado.', 404);
+        $this->assertErrorResponse($response, 'EK-FLOW-404', 'Flow not found.', 404);
     }
 
     public function testStatusReflectsPersistedNodeWithoutChangingSession(): void
@@ -461,7 +461,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-FLOW-404', 'Flow no encontrado.', 404);
+        $this->assertErrorResponse($response, 'EK-FLOW-404', 'Flow not found.', 404);
     }
 
     /**
@@ -640,7 +640,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Edge no encontrado.', 400);
+        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Edge not found.', 400);
     }
 
     public function testNextEdgeNotAllowedFromNodeReturnsEdge404(): void
@@ -654,7 +654,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Edge inválido para el nodo actual.', 400);
+        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Invalid edge for the current node.', 400);
     }
 
     public function testNextEdgeInvalidForCurrentNodeReturnsEdge404(): void
@@ -668,7 +668,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Edge inválido para el nodo actual.', 400);
+        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Invalid edge for the current node.', 400);
     }
 
     public function testNextEdgeReuseReturnsCycleError(): void
@@ -706,7 +706,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $fourthResponse = $app->handle($fourthRequest);
-        $this->assertErrorResponse($fourthResponse, 'EK-CYCLE-001', 'Edge repetido en la sesión.', 409);
+        $this->assertErrorResponse($fourthResponse, 'EK-CYCLE-001', 'Edge repeated in the session.', 409);
     }
 
     public function testNextEdgeRuleBlockedReturnsForbiddenError(): void
@@ -721,7 +721,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-RULE-403', 'Edge bloqueado por condiciones de seguridad.', 403);
+        $this->assertErrorResponse($response, 'EK-RULE-403', 'Edge blocked by security conditions.', 403);
     }
 
     public function testStartSerializationErrorReturnsEngine500(): void
@@ -805,7 +805,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-NODE-404', 'Nodo destino no corresponde.', 404);
+        $this->assertErrorResponse($response, 'EK-NODE-404', 'Target node does not match.', 404);
     }
 
     public function testDeleteValidationError(): void

@@ -134,7 +134,7 @@ El middleware de acceso del despliegue devuelve HTTP `401`. Su cuerpo JSON tiene
 {
   "error": {
     "code": "EK-API-003",
-    "message": "No autorizado.",
+    "message": "Unauthorized.",
     "details": {"http":401,"trace_id":"<request-trace>"}
   }
 }

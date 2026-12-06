@@ -237,7 +237,7 @@ Lee conjuntamente el estado HTTP y el cuerpo JSON. Las operaciones correctas de 
 {
   "error": {
     "code": "EK-RULE-403",
-    "message": "Edge bloqueado por condiciones de seguridad.",
+    "message": "Edge blocked by security conditions.",
     "details": {
       "http": 403,
       "trace_id": "<request-trace>"
