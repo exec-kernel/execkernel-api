@@ -21,7 +21,7 @@ try {
     $pdo = SqliteDatabase::connect($config->databasePath);
     SqliteDatabase::assertReady($pdo, dirname(__DIR__) . '/database/migrations');
     $app = ExecKernelApi\Http\createApp(
-        (new ExecKernelFactory())->build(),
+        (new ExecKernelFactory())->build(performanceBudget: $config->performanceBudget),
         $loader,
         new PdoSessionStore($pdo, ttlSeconds: $config->ttlSeconds),
         shouldApplyRateLimit: static fn (ServerRequestInterface $request): bool => false,

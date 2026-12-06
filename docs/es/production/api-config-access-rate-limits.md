@@ -16,6 +16,7 @@ Esta guía trata el despliegue Nginx y PHP-FPM suministrado y, a continuación, 
 | `EXECKERNEL_SQLITE_PATH` | Runtime PHP; `/var/lib/execkernel/sessions.sqlite` en el Compose suministrado. | Mantén su directorio padre en almacenamiento persistente y escribible. |
 | `EXECKERNEL_GRAPH_DIR` | Runtime PHP; `/app/resources/graphs` en el Compose suministrado. | Este directorio es el catálogo de confianza disponible para las peticiones. |
 | `EXECKERNEL_SESSION_TTL_SECONDS` | Almacén de sesiones PHP; entero positivo, `86400` por defecto. | Una ejecución puede caducar según las marcas de actividad guardadas. |
+| `EXECKERNEL_CUSTOM_RULE_MAX_MS`, `EXECKERNEL_RULE_MAX_MS`, `EXECKERNEL_NAVIGATION_MAX_MS`, `EXECKERNEL_OPERATION_MAX_MS` | Milisegundos positivos y finitos opcionales; sin valor o vacío desactiva ese umbral. | Se aplican al presupuesto del motor al arrancar; son umbrales de aceptación, no timeouts del sandbox o HTTP. |
 | `EXECKERNEL_API_TOKEN_FILE` | PHP lee `/run/secrets/api_token`; el ajuste de Compose selecciona el archivo del host que se monta ahí. | El usuario del runtime debe poder leer un token válido. |
 | `EXECKERNEL_BIND`, `EXECKERNEL_PORT` | Publicación del puerto del host en Compose. | Cambian la exposición del acceso HTTP, no una ruta PHP. |
 | `EXECKERNEL_API_IMAGE`, `EXECKERNEL_WEB_IMAGE` | Selección de imágenes de Compose. | Fija los artefactos que se van a ejecutar. |

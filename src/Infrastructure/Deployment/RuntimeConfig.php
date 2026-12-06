@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ExecKernelApi\Infrastructure\Deployment;
 
 use RuntimeException;
+use ExecKernel\Domain\Engine\PerformanceBudget;
 
 final class RuntimeConfig
 {
@@ -13,6 +14,7 @@ final class RuntimeConfig
         public readonly string $graphDirectory,
         public readonly int $ttlSeconds,
         public readonly string $apiToken,
+        public readonly PerformanceBudget $performanceBudget = new PerformanceBudget(),
     ) {
         if (!preg_match('/^[A-Za-z0-9_-]{32,256}$/D', $apiToken)) {
             throw new RuntimeException('A valid deployment API token is required.');
@@ -40,6 +42,24 @@ final class RuntimeConfig
             getenv('EXECKERNEL_GRAPH_DIR') ?: '/app/resources/graphs',
             $seconds,
             trim($token),
+            new PerformanceBudget(
+                customRuleMaxMs: self::optionalBudget('EXECKERNEL_CUSTOM_RULE_MAX_MS'),
+                ruleMaxMs: self::optionalBudget('EXECKERNEL_RULE_MAX_MS'),
+                navigationMaxMs: self::optionalBudget('EXECKERNEL_NAVIGATION_MAX_MS'),
+                operationMaxMs: self::optionalBudget('EXECKERNEL_OPERATION_MAX_MS'),
+            ),
         );
+    }
+
+    private static function optionalBudget(string $name): ?float
+    {
+        $raw = getenv($name);
+        if ($raw === false || $raw === '') {
+            return null;
+        }
+        if (!is_numeric($raw) || !is_finite((float) $raw) || (float) $raw <= 0.0) {
+            throw new RuntimeException('Invalid execution budget: ' . $name);
+        }
+        return (float) $raw;
     }
 }
