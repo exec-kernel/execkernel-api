@@ -27,7 +27,7 @@ final class ExecKernelErrorMapper
         Domain\EdgeNotAllowedException::class => ['EK-SELECT-001', 'Edge is not allowed from the current node.'],
         Domain\InvalidEdgeSelectionException::class => ['EK-SELECT-001', 'Invalid edge selection for the current state.'],
         Domain\EdgeReuseException::class => ['EK-CYCLE-001', 'This edge has already been used in the session.'],
-        Domain\RaulCycleException::class => ['EK-SEC-CYC-001', 'Edge repeated in the session.'],
+        Domain\CycleBreakerViolationException::class => ['EK-SEC-CYC-001', 'Edge repeated in the session.'],
         Domain\DirectCycleException::class => ['EK-CYCLE-002', 'Direct self-loop detected in the graph.'],
         Domain\InfiniteLoopRiskException::class => ['EK-CYCLE-003', 'Pattern detected that may cause loops.'],
         Domain\ForbiddenEdgeException::class => ['EK-SEC-NAV-002', 'Edge blocked by security conditions.'],

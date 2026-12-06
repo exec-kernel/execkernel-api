@@ -174,7 +174,7 @@ final class ExecKernelErrorMapperTest extends TestCase
             [new \ExecKernel\Exception\InvalidContextKeyException(['synthetic-private']), 'EK-SEC-CTX-001', 400],
             [new \ExecKernel\Exception\ContextLimitExceededException(129, 128), 'EK-PERF-003', 400],
             [new \ExecKernel\Exception\UnknownLanguageException('synthetic-private'), 'EK-META-003', 400],
-            [new \ExecKernel\Exception\RaulCycleException(7), 'EK-SEC-CYC-001', 409],
+            [new \ExecKernel\Exception\CycleBreakerViolationException(7), 'EK-SEC-CYC-001', 409],
             [new \ExecKernel\Exception\TerminalNodeTransitionException(7), 'EK-STATE-004', 409],
             [new \ExecKernel\Exception\MaxDepthExceededException(3, 4), 'EK-SEC-POL-002', 403],
             [new \ExecKernel\Exception\TransitionRateLimitExceededException(2, 10, 1, 2), 'EK-SEC-POL-003', 429],
