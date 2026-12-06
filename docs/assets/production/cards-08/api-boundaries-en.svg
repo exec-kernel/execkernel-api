@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="410" height="790" viewBox="0 0 410 790" role="img" aria-labelledby="title desc">
-<title id="title">Two limits, two scopes</title><desc id="desc">The supplied deployment limits connecting IPs in Nginx and checks the service token in PHP. Its session middleware is disabled. A custom retained middleware object can limit a session, but replacing the object resets its counters.</desc>
+<title id="title">Two limits, two scopes</title><desc id="desc">Nginx limits HTTP requests by IP; PHP validates the service token; the optional engine transition policy checks session state.</desc>
 <style>:root{--paper:#f8faff;--card:#fff;--text:#182339;--muted:#53667f;--border:#b7c8df;--line:#536a88;--soft:#edf4ff;--good:#e9f4f0;--warm:#fff3dd}@media(prefers-color-scheme:dark){:root{--paper:#111a2b;--card:#182339;--text:#eaf1ff;--muted:#bdcce1;--border:#536a88;--line:#a3b6d2;--soft:#203350;--good:#173c36;--warm:#493821}}text{font-family:system-ui,sans-serif;fill:var(--text);font-size:17px}.heading{font-size:22px;font-weight:700}.label{font-size:19px;font-weight:700}.note{fill:var(--muted)}.small{font-size:16px}.mono{font-family:ui-monospace,monospace;font-size:15px}.card{fill:var(--card);stroke:var(--border);stroke-width:1.5}.arrow{stroke:var(--line);stroke-width:2.4;fill:none}.strong{font-weight:700}</style>
 <rect width="410" height="790" rx="14" fill="var(--paper)"/>
 <text x="20" y="34" class="heading" text-anchor="start">Two limits, two scopes</text>
@@ -13,21 +13,17 @@
 <path d="M205 240V270m-6-8 6 8 6-8" class="arrow"/>
 <rect x="36" y="278" width="338" height="125" rx="12" class="card"/>
 <text x="52" y="310" class="label" text-anchor="start">PHP · service token</text>
-<text x="52" y="339" class="small" text-anchor="start">Session limiter disabled</text>
+<text x="52" y="339" class="small" text-anchor="start">No HTTP quota in PHP</text>
 <text x="52" y="367" class="small" text-anchor="start">No access to</text>
 <text x="52" y="390" class="mono" text-anchor="start">/internal/metrics</text>
 <rect x="20" y="451" width="370" height="280" rx="12" class="card"/>
-<text x="36" y="484" class="label" text-anchor="start">Custom persistent application</text>
-<text x="36" y="513" class="small" text-anchor="start">Example: 1 request / 60 seconds</text>
-<text x="36" y="548" class="strong" text-anchor="start">session_id · same object</text>
-<rect x="36" y="566" width="135" height="72" rx="12" fill="var(--good)"/>
-<text x="103" y="594" class="small" text-anchor="middle">First call</text>
-<text x="103" y="623" class="label" text-anchor="middle">200</text>
-<rect x="239" y="566" width="135" height="72" rx="12" fill="var(--warm)"/>
-<text x="307" y="594" class="small" text-anchor="middle">Second call</text>
-<text x="307" y="623" class="label" text-anchor="middle">429</text>
-<path d="M181 602H229m-8-6 8 6-8 6" class="arrow"/>
-<text x="36" y="676" class="label" text-anchor="start">New object: 200</text>
-<text x="36" y="705" class="small" text-anchor="start">No previous calls in its memory</text>
-<text x="20" y="765" class="small note" text-anchor="start">No counters shared across instances.</text>
+<text x="36" y="484" class="label" text-anchor="start">Engine transition policy</text>
+<text x="36" y="513" class="small" text-anchor="start">Optional · per execution</text>
+<text x="36" y="548" class="strong" text-anchor="start">Example: min. interval 60 s</text>
+<rect x="36" y="566" width="338" height="66" rx="12" fill="var(--warm)"/>
+<text x="52" y="592" class="small" text-anchor="start">Transition too early → HTTP 429</text>
+<text x="52" y="617" class="mono" text-anchor="start">EK-SEC-POL-003</text>
+<text x="36" y="676" class="label" text-anchor="start">No request quota</text>
+<text x="36" y="705" class="small" text-anchor="start">Reads do not consume transitions.</text>
+<text x="20" y="765" class="small note" text-anchor="start">Ingress limit: EK-RATE-429</text>
 </svg>

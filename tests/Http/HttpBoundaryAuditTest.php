@@ -115,16 +115,57 @@ final class HttpBoundaryAuditTest extends TestCase
         self::assertStringContainsString('"negative":-0.0',$wire);
     }
 
-    public function testDuplicateSessionSelectorCannotConsumeRateLimitOrAdvance():void
+    public function testDuplicateSessionSelectorCannotAdvance():void
     {
         $store=new InMemorySessionStore();
-        $app=createApp((new ExecKernelFactory())->build(),new ArrayGraphLoader($this->definition()),$store,rateLimitRequests:1);
+        $app=createApp((new ExecKernelFactory())->build(),new ArrayGraphLoader($this->definition()),$store);
         [$http,$start]=$this->call($app,'/execkernel/session/start','{"flow":"boundary"}');
         self::assertSame(200,$http);$id=$start['session_id'];
         [$http]=$this->call($app,'/execkernel/session/next','{"session_id":"other","session_id":"'.$id.'","edge_id":0}');
         self::assertSame(400,$http);self::assertSame(-5,$store->load($id)->state->currentNodeId);
         [$http,$next]=$this->call($app,'/execkernel/session/next','{"session_id":"'.$id.'","edge_id":0}');
         self::assertSame(200,$http);self::assertSame(0,$next['state']['current_node']);
+    }
+
+    public function testRepeatedReadsDoNotImposeAnApplicationRequestQuota():void
+    {
+        $app=$this->app();
+        [$http,$start]=$this->call($app,'/execkernel/session/start','{"flow":"boundary"}');
+        self::assertSame(200,$http);
+        $id=$start['session_id'];
+        $request=json_encode(['session_id'=>$id],JSON_THROW_ON_ERROR);
+        for($i=0;$i<40;$i++){
+            [$http,$resumed]=$this->call($app,'/execkernel/session/resume',$request);
+            self::assertSame(200,$http);
+            self::assertSame($start['state']['current_node'],$resumed['state']['current_node']);
+            self::assertSame($start['state']['history'],$resumed['state']['history']);
+        }
+        [$http,$next]=$this->call($app,'/execkernel/session/next',json_encode(['session_id'=>$id,'edge_id'=>0],JSON_THROW_ON_ERROR));
+        self::assertSame(200,$http);
+        self::assertSame(0,$next['state']['current_node']);
+    }
+
+    public function testEngineTransitionLimitStillReturnsFunctional429():void
+    {
+        $engine=(new ExecKernelFactory())->build(
+            securityPolicy:new \ExecKernel\Domain\Security\FlowSecurityPolicy(
+                transitionRateLimit:new \ExecKernel\Domain\Security\TransitionRateLimit(1,60),
+            ),
+            timeProvider:\ExecKernel\Domain\Engine\FixedTimeProvider::fromTimestamp(1700000000),
+        );
+        $store=new InMemorySessionStore();
+        $app=createApp($engine,new ArrayGraphLoader($this->definition()),$store);
+        [$http,$start]=$this->call($app,'/execkernel/session/start','{"flow":"boundary"}');
+        self::assertSame(200,$http);
+        $id=$start['session_id'];
+        [$http,$response]=$this->call($app,'/execkernel/session/next',json_encode(['session_id'=>$id,'edge_id'=>0],JSON_THROW_ON_ERROR));
+        self::assertSame(429,$http);
+        self::assertSame('EK-SEC-POL-003',$response['error']['code']);
+        self::assertSame(429,$response['error']['details']['http']);
+        self::assertSame(-5,$store->load($id)->state->currentNodeId);
+        [$http,$resume]=$this->call($app,'/execkernel/session/resume',json_encode(['session_id'=>$id],JSON_THROW_ON_ERROR));
+        self::assertSame(200,$http);
+        self::assertSame(-5,$resume['state']['current_node']);
     }
 
     public function testExplicitNullLanguageOnResumeIsNotOmission():void

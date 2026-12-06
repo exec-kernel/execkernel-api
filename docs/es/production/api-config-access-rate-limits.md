@@ -74,9 +74,9 @@ Este ejemplo protege solo la ruta de métricas: no autentica el resto de la API 
 
 ## Elige el límite de peticiones según cómo se aloja la API
 
-![En el despliegue suministrado, Nginx limita por la IP que se conecta antes de que PHP valide el token del servicio. Una aplicación propia puede conservar un objeto limitador por sesión, cuyos contadores desaparecen al sustituir ese objeto. Son alcances separados.](../../assets/production/cards-08/api-boundaries-es.svg)
+![Nginx limita las peticiones HTTP entrantes por IP; PHP verifica el token y el motor aplica las políticas de transición configuradas. Un alojamiento propio aporta sus límites de ingreso.](../../assets/production/cards-08/api-boundaries-es.svg)
 
-El runtime suministrado desactiva expresamente el limitador de sesiones de la aplicación. Su control operativo de ingreso es la [configuración de Nginx](https://github.com/exec-kernel/execkernel-api/blob/8dda949b3cb0cc5c3df2756d55fe3f3d7d343b4c/deploy/nginx/nginx.conf):
+El despliegue suministrado limita las peticiones HTTP en el ingreso mediante la [configuración de Nginx](https://github.com/exec-kernel/execkernel-api/blob/8dda949b3cb0cc5c3df2756d55fe3f3d7d343b4c/deploy/nginx/nginx.conf):
 
 ```nginx
 limit_req_zone $binary_remote_addr zone=execkernel_ip:10m rate=10r/s;
@@ -92,23 +92,15 @@ La zona se comparte dentro de esa instancia de Nginx y utiliza la dirección IP 
 
 Detrás de otro proxy inverso, la IP que se conecta puede ser la dirección del propio proxy. Configura en el ingreso el tratamiento de direcciones de cliente de confianza si necesitas otra clave; el archivo suministrado no utiliza cabeceras reenviadas arbitrarias como identidad del cliente. Varias instancias independientes de Nginx no comparten esta zona.
 
-| Control | Clave y cobertura | Dónde se conservan sus contadores |
+| Control | Clave y cobertura | Dónde se aplica |
 | --- | --- | --- |
 | Ingreso Nginx suministrado | IP que se conecta; todas las peticiones bajo `/execkernel/`. | Zona compartida de esa instancia de Nginx. |
-| `ExecKernelRateLimitMiddleware` | `session_id` sin espacios en los extremos; `next` y `resume` por defecto. | Memoria PHP de un objeto de middleware que se conserva entre llamadas. |
+| Política de transición del motor | Tiempo entre transiciones aceptadas en una ejecución, si se configura. | Motor core; se evalúa con el estado de sesión. |
 | Autorización de negocio de la aplicación | Usuario y ejecución identificados por tu aplicación. | Tu aplicación; el token del servicio no la implementa. |
 
-Para un alojamiento propio que conserva los objetos de la aplicación entre llamadas, `createApp()` acepta `rateLimitRequests` y `rateLimitWindowSeconds`; los valores por defecto son 30 peticiones en una ventana de 60 segundos. `rateLimitTargetEndpoints` o `shouldApplyRateLimit` permiten seleccionar otra cobertura. El middleware necesita un objeto JSON válido con un `session_id` de tipo string no vacío para seleccionar un contador. Las peticiones sin una identidad de sesión utilizable siguen la validación normal.
+La API reutilizable no incluye un limitador de peticiones HTTP. Si la integras en otro alojamiento, configura los límites de peticiones en tu proxy inverso, gateway o capa de acceso propia. Elige una identidad y contadores compartidos adecuados al despliegue. No confíes en un único proceso PHP para imponer una cuota global.
 
-Estos parámetros no convierten la memoria PHP en un contador de todo el despliegue. La atención habitual de peticiones mediante FPM construye una aplicación nueva en cada petición; reutilizar un proceso worker no conserva los contadores de ese objeto. Reiniciar o sustituir un objeto conservado entre llamadas también los reinicia. Por eso `deploy/runtime.php` pasa un callback que desactiva este middleware y utiliza Nginx para limitar el ingreso.
-
-El [ejemplo de alcance del middleware](https://docs.execkernel.org/examples/production/api-middleware-scope.php) aísla esa diferencia. Establece un límite de una petición, envía dos veces la misma identidad sintética de sesión a través de un objeto y después una vez a través de un objeto nuevo. Su manejador posterior sólo devuelve `200`; no ejecuta un grafo ni comprueba un token. El resultado es:
-
-```json
-{"same_object":[200,429],"new_object":200}
-```
-
-La segunda llamada al primer objeto recibe `429`; el objeto sustituto comienza sin llamadas registradas. Para ejecutar el ejemplo completo con las dependencias Composer del proyecto de la API disponibles, guárdalo en la raíz del proyecto y ejecuta `php api-middleware-scope.php`. Demuestra la duración del objeto, no un limitador distribuido.
+La política opcional `TransitionRateLimit` del motor sigue siendo independiente. Impone un intervalo mínimo entre transiciones del grafo, no una cuota de peticiones HTTP ni de lecturas. Consulta [Políticas de seguridad y credenciales](https://docs.execkernel.org/es/production/security-credentials/).
 
 ## Reconoce las peticiones admitidas, denegadas y limitadas
 
@@ -176,11 +168,11 @@ El programa muestra los recuentos de HTTP `200` y `429` y una respuesta limitada
 }
 ```
 
-Ese rechazo se produce antes de PHP. En cambio, el middleware reutilizable de sesiones utiliza el mismo código de error con `"Rate limit exceeded for session."` y añade `session_id`, `window_seconds` y `max_requests` a `details`. Utiliza conjuntamente la estructura del despliegue y los detalles de la respuesta para identificar la capa responsable; el código de error por sí solo no las distingue.
+Ese rechazo se produce antes de PHP. Un límite de transiciones configurado en el motor devuelve en cambio HTTP `429` con `EK-SEC-POL-003`. Estos códigos distinguen el límite de ingreso del rechazo funcional de una transición.
 
 Las respuestas correctas de la API y estas respuestas de error incluyen `X-Trace-Id`; consérvalo al comunicar el fallo de una petición concreta. Las cabeceras de seguridad suministradas por Nginx incluyen además `Cache-Control: no-store` y `X-Content-Type-Options: nosniff`. Estos controles de respuesta no sustituyen la comprobación del token.
 
-Ninguna de las dos implementaciones proporciona una cabecera `Retry-After`. Tu aplicación debe reducir el ritmo tras un `429`, tratar por separado los fallos de credencial y evitar repetir automáticamente peticiones que cambian estado cuando su resultado sea desconocido. La [guía de errores del cliente](https://docs.execkernel.org/es/integration/client-errors-transport-diagnostics/) explica esa decisión de recuperación: utiliza el identificador de sesión conservado para leer el estado confirmado antes de elegir otra escritura.
+La respuesta de límite de Nginx suministrada no incluye una cabecera `Retry-After`. Tu aplicación debe reducir el ritmo tras un `429`, tratar por separado los fallos de credencial y evitar repetir automáticamente peticiones que cambian estado cuando su resultado sea desconocido. La [guía de errores del cliente](https://docs.execkernel.org/es/integration/client-errors-transport-diagnostics/) explica esa decisión de recuperación: utiliza el identificador de sesión conservado para leer el estado confirmado antes de elegir otra escritura.
 
 ## Separa el tamaño y la validación JSON del control de frecuencia
 

@@ -8,7 +8,6 @@ use ExecKernel\Infrastructure\Engine\ExecKernelFactory;
 use ExecKernel\Infrastructure\Loader\ArrayGraphLoader;
 use ExecKernelApi\Application\Ports\SessionStoreInterface;
 use ExecKernelApi\Http\Middleware\ExecKernelMetricsMiddleware;
-use ExecKernelApi\Http\Middleware\ExecKernelRateLimitMiddleware;
 use ExecKernelApi\Http\Observability\EndpointMetricsRegistry;
 use ExecKernelApi\Infrastructure\Session\InMemorySessionStore;
 use ExecKernelApi\Infrastructure\Session\NullSessionStore;
@@ -104,60 +103,14 @@ final class AppEntrypointTest extends TestCase
     }
 
 
-    public function testThrowsWhenRateLimitRequestsInvalid(): void
+    public function testThrowsWhenUnsupportedDependencyIsProvided(): void
     {
-        $dependencies = $this->buildDependencies([
-            'rateLimitRequests' => 0,
-        ]);
+        $dependencies = $this->buildDependencies(['unsupported_option' => true]);
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('ExecKernel bootstrap misconfigured: optional dependency "rateLimitRequests" must be a positive integer.');
+        $this->expectExceptionMessage('ExecKernel bootstrap misconfigured: unsupported dependency keys.');
 
         $this->loadApp($dependencies);
-    }
-
-    public function testThrowsWhenRateLimitWindowSecondsInvalid(): void
-    {
-        $dependencies = $this->buildDependencies([
-            'rateLimitWindowSeconds' => 0,
-        ]);
-
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('ExecKernel bootstrap misconfigured: optional dependency "rateLimitWindowSeconds" must be a positive integer.');
-
-        $this->loadApp($dependencies);
-    }
-
-    public function testThrowsWhenRateLimitTargetEndpointsInvalid(): void
-    {
-        $dependencies = $this->buildDependencies([
-            'rateLimitTargetEndpoints' => [123],
-        ]);
-
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('ExecKernel bootstrap misconfigured: optional dependency "rateLimitTargetEndpoints" must be an array of non-empty strings.');
-
-        $this->loadApp($dependencies);
-    }
-
-    public function testPassesRateLimitOptionsToMiddleware(): void
-    {
-        $app = $this->loadApp($this->buildDependencies([
-            'rateLimitRequests' => 1,
-            'rateLimitWindowSeconds' => 123,
-            'rateLimitTargetEndpoints' => ['/execkernel/session/next'],
-        ]));
-
-        $middleware = $this->resolveRateLimitMiddleware($app);
-
-        $reflection = new \ReflectionObject($middleware);
-        $maxRequests = $reflection->getProperty('maxRequests');
-        $maxRequests->setAccessible(true);
-        $windowSeconds = $reflection->getProperty('windowSeconds');
-        $windowSeconds->setAccessible(true);
-
-        self::assertSame(1, $maxRequests->getValue($middleware));
-        self::assertSame(123, $windowSeconds->getValue($middleware));
     }
 
     public function testReturnsSlimAppWithDefaultNullSessionStore(): void
@@ -259,36 +212,6 @@ final class AppEntrypointTest extends TestCase
         throw new \RuntimeException('Unable to resolve session store from app routes.');
     }
 
-
-    private function resolveRateLimitMiddleware(App $app): ExecKernelRateLimitMiddleware
-    {
-        $dispatcher = $app->getMiddlewareDispatcher();
-        $dispatcherReflection = new \ReflectionObject($dispatcher);
-        $tipProperty = $dispatcherReflection->getProperty('tip');
-        $tipProperty->setAccessible(true);
-        $tip = $tipProperty->getValue($dispatcher);
-
-        while (is_object($tip)) {
-            $tipReflection = new \ReflectionObject($tip);
-            if (!$tipReflection->hasProperty('middleware') || !$tipReflection->hasProperty('next')) {
-                break;
-            }
-
-            $middlewareProperty = $tipReflection->getProperty('middleware');
-            $middlewareProperty->setAccessible(true);
-            $middleware = $middlewareProperty->getValue($tip);
-
-            if ($middleware instanceof ExecKernelRateLimitMiddleware) {
-                return $middleware;
-            }
-
-            $nextProperty = $tipReflection->getProperty('next');
-            $nextProperty->setAccessible(true);
-            $tip = $nextProperty->getValue($tip);
-        }
-
-        throw new \RuntimeException('Unable to resolve rate limit middleware from middleware stack.');
-    }
 
     private function resolveMetricsRegistry(App $app): ?EndpointMetricsRegistry
     {

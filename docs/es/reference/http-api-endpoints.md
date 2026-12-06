@@ -237,7 +237,7 @@ Los errores de aplicación utilizan:
 }
 ```
 
-La cabecera de respuesta contiene el mismo ID de traza. Los errores lo sitúan en `error.details`, sin añadir el `trace_id` exterior del cuerpo correcto. Las excepciones ordinarias mapeadas por `ExceptionMiddleware` no exponen el contexto completo, la severidad ni el hint de la excepción del dominio. El limitador de aplicación puede añadir `session_id`, `window_seconds` y `max_requests` a `error.details`; el envelope del límite de Nginx sólo contiene `http` y `trace_id` en ese objeto.
+La cabecera de respuesta contiene el mismo ID de traza. Los errores lo sitúan en `error.details`, sin añadir el `trace_id` exterior del cuerpo correcto. Las excepciones ordinarias mapeadas por `ExceptionMiddleware` no exponen el contexto completo, la severidad ni el hint de la excepción del dominio. El envelope del límite de Nginx sólo contiene `http` y `trace_id` en `error.details`.
 
 | Condición | HTTP | Código de API |
 | --- | --- | --- |
@@ -270,6 +270,6 @@ El Nginx suministrado añade sus errores JSON: cuerpo excesivo 413 / `EK-INPUT-4
 
 Métricas devuelve `counts`, `latency_totals`, `latency_counts` y `error_counts`, además de la traza normal. Los tres primeros mapas utilizan claves como `POST /execkernel/session/next 200`; los errores utilizan método y endpoint sin estado. Los contadores son enteros y los totales de latencia se expresan en segundos. Los mapas PHP vacíos pueden serializarse como `[]`. La respuesta refleja medidas registradas antes de que termine su propio handler.
 
-La respuesta de métricas incluye `Cache-Control: no-store`. El registro y el limitador de aplicación viven en sus objetos PHP. El limitador por defecto se aplica a next/resume con 30 peticiones por 60 segundos y sesión; el despliegue FPM suministrado lo desactiva y limita en el ingreso. Las métricas de una aplicación FPM de vida corta no forman un colector entre peticiones. El runtime suministrado no inyecta un registro y el acceso del despliegue bloquea independientemente la ruta interna. Consulta el [ejemplo de activación protegida](https://docs.execkernel.org/es/production/api-config-access-rate-limits/).
+La respuesta de métricas incluye `Cache-Control: no-store`. El registro vive en su objeto PHP. Limitar las peticiones HTTP es responsabilidad del ingreso o de la aplicación integradora. Las métricas de una aplicación FPM de vida corta no forman un colector entre peticiones. El runtime suministrado no inyecta un registro y el acceso del despliegue bloquea independientemente la ruta interna. Consulta el [ejemplo de activación protegida](https://docs.execkernel.org/es/production/api-config-access-rate-limits/).
 
 Salud devuelve `{"status":"ok","trace_id":"…"}` cuando pasan sus comprobaciones. Un fallo de validación del catálogo devuelve 503 con `status: "unavailable"`; un fallo de arranque devuelve el envelope de servicio no disponible. Salud describe la disponibilidad del servicio, no si una sesión guardada concreta puede recuperarse. [Backup, recuperación y salud de SQLite](https://docs.execkernel.org/es/production/sqlite-backup-recovery-health/) explica esa diferencia operativa.

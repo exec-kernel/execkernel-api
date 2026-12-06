@@ -93,57 +93,6 @@ final class ExecKernelErrorMappingIntegrationTest extends TestCase
         self::assertSame($traceId, $response->getHeaderLine('X-Trace-Id'));
     }
 
-    public function testRateLimitMiddlewareErrorReusesIncomingTraceId(): void
-    {
-        $app = $this->createAppWithFixture('demo_graph.php', 1);
-        $sessionId = $this->startEdgeErrorFlowSession($app, 'demo-flow');
-        $traceId = 'trace-middleware-rate-limit-429';
-
-        $firstRequest = $this->jsonRequest('POST', '/execkernel/session/next', [
-            'session_id' => $sessionId,
-            'edge_id' => 10,
-        ])->withHeader('X-Trace-Id', $traceId);
-        $app->handle($firstRequest);
-
-        $secondRequest = $this->jsonRequest('POST', '/execkernel/session/next', [
-            'session_id' => $sessionId,
-            'edge_id' => 10,
-        ])->withHeader('X-Trace-Id', $traceId);
-
-        $response = $app->handle($secondRequest);
-        $payload = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-
-        self::assertSame(429, $response->getStatusCode());
-        self::assertSame('EK-RATE-429', $payload['error']['code']);
-        self::assertSame($traceId, $payload['error']['details']['trace_id']);
-        self::assertSame($traceId, $response->getHeaderLine('X-Trace-Id'));
-    }
-
-    public function testRateLimitMiddlewareErrorGeneratesTraceIdWhenHeaderMissing(): void
-    {
-        $app = $this->createAppWithFixture('demo_graph.php', 1);
-        $sessionId = $this->startEdgeErrorFlowSession($app, 'demo-flow');
-
-        $firstRequest = $this->jsonRequest('POST', '/execkernel/session/next', [
-            'session_id' => $sessionId,
-            'edge_id' => 10,
-        ]);
-        $app->handle($firstRequest);
-
-        $secondRequest = $this->jsonRequest('POST', '/execkernel/session/next', [
-            'session_id' => $sessionId,
-            'edge_id' => 10,
-        ]);
-
-        $response = $app->handle($secondRequest);
-        $payload = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-        $traceId = $response->getHeaderLine('X-Trace-Id');
-
-        self::assertSame(429, $response->getStatusCode());
-        self::assertSame('EK-RATE-429', $payload['error']['code']);
-        self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $traceId);
-        self::assertSame($traceId, $payload['error']['details']['trace_id']);
-    }
     public function testDomainErrorMapsToEkCode(): void
     {
         $app = $this->createAppWithFixture('edge_error_graph.php');
@@ -177,14 +126,14 @@ final class ExecKernelErrorMappingIntegrationTest extends TestCase
         return $request->withHeader('Content-Type', 'application/json');
     }
 
-    private function createAppWithFixture(string $fixture, int $rateLimitRequests = 30): App
+    private function createAppWithFixture(string $fixture): App
     {
         $graphPayload = require __DIR__ . '/Fixtures/' . $fixture;
         $loader = new ArrayGraphLoader($graphPayload);
         $engine = (new ExecKernelFactory())->build();
         $sessionStore = new InMemorySessionStore();
 
-        return createApp($engine, $loader, $sessionStore, null, $rateLimitRequests);
+        return createApp($engine, $loader, $sessionStore);
     }
 
     private function startEdgeErrorFlowSession(App $app, string $flow = 'edge-error-flow'): string

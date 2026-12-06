@@ -19,12 +19,16 @@ $validatedDependencies = (new class () {
     /**
      * @param mixed $dependencies
      *
-     * @return array{engine: ExecKernel, loader: GraphLoaderInterface, session_store: ?SessionStoreInterface, metrics_registry: ?EndpointMetricsRegistry, rate_limit_requests: int, rate_limit_window_seconds: int, rate_limit_target_endpoints: ?array}
+     * @return array{engine: ExecKernel, loader: GraphLoaderInterface, session_store: ?SessionStoreInterface, metrics_registry: ?EndpointMetricsRegistry}
      */
     public function validate(mixed $dependencies): array
     {
         if (!is_array($dependencies)) {
             throw new RuntimeException('ExecKernel bootstrap misconfigured: $execKernelDependencies must be an array with required keys [engine, loader].');
+        }
+
+        if (array_diff_key($dependencies, array_flip(['engine', 'loader', 'session_store', 'metrics_registry'])) !== []) {
+            throw new RuntimeException('ExecKernel bootstrap misconfigured: unsupported dependency keys.');
         }
 
         $engine = $dependencies['engine'] ?? null;
@@ -33,18 +37,12 @@ $validatedDependencies = (new class () {
         $metricsRegistry = $dependencies['metrics_registry'] ?? null;
 
         $this->validateRequiredKeys($dependencies, $engine, $loader);
-        $rateLimitRequests = $dependencies['rateLimitRequests'] ?? 30;
-        $rateLimitWindowSeconds = $dependencies['rateLimitWindowSeconds'] ?? 60;
-        $rateLimitTargetEndpoints = $dependencies['rateLimitTargetEndpoints'] ?? null;
 
         $this->validateTypes(
             $engine,
             $loader,
             $sessionStore,
             $metricsRegistry,
-            $rateLimitRequests,
-            $rateLimitWindowSeconds,
-            $rateLimitTargetEndpoints,
         );
 
         return [
@@ -52,9 +50,6 @@ $validatedDependencies = (new class () {
             'loader' => $loader,
             'session_store' => $sessionStore,
             'metrics_registry' => $metricsRegistry,
-            'rate_limit_requests' => $rateLimitRequests,
-            'rate_limit_window_seconds' => $rateLimitWindowSeconds,
-            'rate_limit_target_endpoints' => $rateLimitTargetEndpoints,
         ];
     }
 
@@ -86,9 +81,6 @@ $validatedDependencies = (new class () {
         mixed $loader,
         mixed $sessionStore,
         mixed $metricsRegistry,
-        mixed $rateLimitRequests,
-        mixed $rateLimitWindowSeconds,
-        mixed $rateLimitTargetEndpoints,
     ): void {
         if (!$engine instanceof ExecKernel) {
             throw new RuntimeException('ExecKernel bootstrap misconfigured: dependency "engine" must be an instance of ExecKernel.');
@@ -105,26 +97,6 @@ $validatedDependencies = (new class () {
         if ($sessionStore !== null && !$sessionStore instanceof SessionStoreInterface) {
             throw new RuntimeException('ExecKernel bootstrap misconfigured: optional dependency "session_store" must implement SessionStoreInterface.');
         }
-
-        if (!is_int($rateLimitRequests) || $rateLimitRequests <= 0) {
-            throw new RuntimeException('ExecKernel bootstrap misconfigured: optional dependency "rateLimitRequests" must be a positive integer.');
-        }
-
-        if (!is_int($rateLimitWindowSeconds) || $rateLimitWindowSeconds <= 0) {
-            throw new RuntimeException('ExecKernel bootstrap misconfigured: optional dependency "rateLimitWindowSeconds" must be a positive integer.');
-        }
-
-        if ($rateLimitTargetEndpoints !== null) {
-            if (!is_array($rateLimitTargetEndpoints)) {
-                throw new RuntimeException('ExecKernel bootstrap misconfigured: optional dependency "rateLimitTargetEndpoints" must be an array of non-empty strings.');
-            }
-
-            foreach ($rateLimitTargetEndpoints as $endpoint) {
-                if (!is_string($endpoint) || trim($endpoint) === '') {
-                    throw new RuntimeException('ExecKernel bootstrap misconfigured: optional dependency "rateLimitTargetEndpoints" must be an array of non-empty strings.');
-                }
-            }
-        }
     }
 })->validate($execKernelDependencies);
 
@@ -132,9 +104,6 @@ $engine = $validatedDependencies['engine'];
 $loader = $validatedDependencies['loader'];
 $sessionStore = $validatedDependencies['session_store'];
 $metricsRegistry = $validatedDependencies['metrics_registry'];
-$rateLimitRequests = $validatedDependencies['rate_limit_requests'];
-$rateLimitWindowSeconds = $validatedDependencies['rate_limit_window_seconds'];
-$rateLimitTargetEndpoints = $validatedDependencies['rate_limit_target_endpoints'];
 
 if ($sessionStore === null) {
     $sessionStore = new NullSessionStore();
@@ -145,8 +114,4 @@ return ExecKernelApi\Http\createApp(
     $loader,
     $sessionStore,
     $metricsRegistry,
-    $rateLimitRequests,
-    $rateLimitWindowSeconds,
-    null,
-    $rateLimitTargetEndpoints,
 );

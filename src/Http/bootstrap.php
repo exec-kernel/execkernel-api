@@ -11,12 +11,10 @@ use ExecKernelApi\Http\Middleware\ExecKernelErrorHandler;
 use ExecKernelApi\Http\Middleware\ExecKernelExceptionMiddleware;
 use ExecKernelApi\Http\Middleware\ExecKernelLoggingMiddleware;
 use ExecKernelApi\Http\Middleware\ExecKernelMetricsMiddleware;
-use ExecKernelApi\Http\Middleware\ExecKernelRateLimitMiddleware;
 use ExecKernelApi\Http\Middleware\TraceIdMiddleware;
 use ExecKernelApi\Http\Observability\EndpointMetricsRegistry;
 use ExecKernelApi\Http\Routes\ExecKernelRoutes;
 use ExecKernelApi\Infrastructure\Session\NullSessionStore;
-use Psr\Http\Message\ServerRequestInterface;
 use Slim\App;
 use Slim\Factory\AppFactory;
 
@@ -25,27 +23,12 @@ function createApp(
     GraphLoaderInterface $loader,
     ?SessionStoreInterface $sessionStore = null,
     ?EndpointMetricsRegistry $metricsRegistry = null,
-    int $rateLimitRequests = 30,
-    int $rateLimitWindowSeconds = 60,
-    ?callable $shouldApplyRateLimit = null,
-    ?array $rateLimitTargetEndpoints = null,
 ): App {
     $app = AppFactory::create();
 
     $sessionStore ??= new NullSessionStore();
 
-    if ($shouldApplyRateLimit === null && is_array($rateLimitTargetEndpoints) && $rateLimitTargetEndpoints !== []) {
-        $shouldApplyRateLimit = static function (ServerRequestInterface $request) use ($rateLimitTargetEndpoints): bool {
-            return in_array($request->getUri()->getPath(), $rateLimitTargetEndpoints, true);
-        };
-    }
     $app->add(new ExecKernelExceptionMiddleware($app->getResponseFactory()));
-    $app->add(new ExecKernelRateLimitMiddleware(
-        $app->getResponseFactory(),
-        $rateLimitRequests,
-        $rateLimitWindowSeconds,
-        $shouldApplyRateLimit,
-    ));
     $app->add(new ExecKernelLoggingMiddleware());
     if ($metricsRegistry !== null) {
         $app->add(new ExecKernelMetricsMiddleware($metricsRegistry));

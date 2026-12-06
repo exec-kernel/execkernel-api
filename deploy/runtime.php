@@ -24,7 +24,6 @@ try {
         (new ExecKernelFactory())->build(performanceBudget: $config->performanceBudget),
         $loader,
         new PdoSessionStore($pdo, ttlSeconds: $config->ttlSeconds),
-        shouldApplyRateLimit: static fn (ServerRequestInterface $request): bool => false,
     );
     $app->get('/healthz', static function (ServerRequestInterface $request, ResponseInterface $response) use ($loader): ResponseInterface {
         try { $loader->validateAll(); }

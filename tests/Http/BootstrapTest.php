@@ -15,7 +15,6 @@ use ExecKernelApi\Infrastructure\Session\NullSessionStore;
 use ExecKernelApi\Http\Middleware\ExecKernelExceptionMiddleware;
 use ExecKernelApi\Http\Middleware\ExecKernelLoggingMiddleware;
 use ExecKernelApi\Http\Middleware\ExecKernelMetricsMiddleware;
-use ExecKernelApi\Http\Middleware\ExecKernelRateLimitMiddleware;
 use ExecKernelApi\Http\Middleware\TraceIdMiddleware;
 use ExecKernelApi\Http\Observability\EndpointMetricsRegistry;
 use PHPUnit\Framework\TestCase;
@@ -134,12 +133,10 @@ final class BootstrapTest extends TestCase
             $traceIndex = array_search(TraceIdMiddleware::class, $stack, true);
             $metricsIndex = array_search(ExecKernelMetricsMiddleware::class, $stack, true);
             $loggingIndex = array_search(ExecKernelLoggingMiddleware::class, $stack, true);
-            $rateLimitIndex = array_search(ExecKernelRateLimitMiddleware::class, $stack, true);
 
             self::assertNotFalse($exceptionIndex);
             self::assertNotFalse($traceIndex);
             self::assertNotFalse($loggingIndex);
-            self::assertNotFalse($rateLimitIndex);
             if ($registry === null) {
                 self::assertFalse($metricsIndex);
                 self::assertLessThan($loggingIndex, $traceIndex);
@@ -148,8 +145,7 @@ final class BootstrapTest extends TestCase
                 self::assertLessThan($metricsIndex, $traceIndex);
                 self::assertLessThan($loggingIndex, $metricsIndex);
             }
-            self::assertLessThan($rateLimitIndex, $loggingIndex);
-            self::assertLessThan($exceptionIndex, $rateLimitIndex);
+            self::assertLessThan($exceptionIndex, $loggingIndex);
         }
     }
 

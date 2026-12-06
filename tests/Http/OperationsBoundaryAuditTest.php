@@ -4,13 +4,13 @@ namespace ExecKernelApi\Tests\Http;
 
 use ExecKernel\Infrastructure\Engine\ExecKernelFactory;
 use ExecKernel\Infrastructure\Loader\ArrayGraphLoader;
-use ExecKernelApi\Http\Middleware\{DeploymentAccessMiddleware,ExecKernelLoggingMiddleware,ExecKernelRateLimitMiddleware};
+use ExecKernelApi\Http\Middleware\{DeploymentAccessMiddleware,ExecKernelLoggingMiddleware};
 use ExecKernelApi\Http\Observability\EndpointMetricsRegistry;
 use ExecKernelApi\Infrastructure\Session\InMemorySessionStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\{ServerRequestInterface,ResponseInterface};
 use Psr\Http\Server\RequestHandlerInterface;
-use Slim\Psr7\Factory\{ServerRequestFactory,ResponseFactory,StreamFactory};
+use Slim\Psr7\Factory\{ServerRequestFactory,StreamFactory};
 use Slim\Psr7\Response;
 use function ExecKernelApi\Http\createApp;
 
@@ -64,24 +64,5 @@ final class OperationsBoundaryAuditTest extends TestCase
                 self::assertSame($trace,$body['trace_id']??$body['error']['details']['trace_id']);
             }
         }
-    }
-    public function testRateLimiterUsesSameCanonicalSessionIdentityAsDto():void {
-        $limit=new ExecKernelRateLimitMiddleware(new ResponseFactory(),1,60);
-        $handler=$this->handler();
-        $first=$limit->process($this->request('POST','/execkernel/session/next','{"session_id":"s"}'),$handler);
-        $second=$limit->process($this->request('POST','/execkernel/session/next','{"session_id":"  s  "}'),$handler);
-        self::assertSame(200,$first->getStatusCode());self::assertSame(429,$second->getStatusCode());
-    }
-    public function testExpiredRateBucketsAreRemovedAndCapacityIsBounded():void {
-        $now=100;$limit=new ExecKernelRateLimitMiddleware(new ResponseFactory(),1,10,clock:static function()use(&$now){return $now;});
-        $handler=$this->handler();
-        for($i=0;$i<4097;$i++){
-            $res=$limit->process($this->request('POST','/execkernel/session/next',json_encode(['session_id'=>'s'.$i])),$handler);
-        }
-        self::assertSame(429,$res->getStatusCode());
-        $now=111;
-        self::assertSame(200,$limit->process($this->request('POST','/execkernel/session/next','{"session_id":"new"}'),$handler)->getStatusCode());
-        $p=new \ReflectionProperty($limit,'requestsBySession');
-        self::assertCount(1,$p->getValue($limit));
     }
 }

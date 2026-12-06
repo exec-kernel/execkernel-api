@@ -74,9 +74,9 @@ This example protects only the metrics route; it is not authentication for the r
 
 ## Choose the request limit for the actual host
 
-![In the supplied deployment Nginx limits requests by connecting IP before PHP validates the service token. A custom application may retain a session limiter object, whose counters disappear when that object is replaced. These are separate scopes.](../../assets/production/cards-08/api-boundaries-en.svg)
+![Nginx limits incoming HTTP requests by IP; PHP verifies the service token and the engine applies configured transition policies. A custom host supplies its own ingress limits.](../../assets/production/cards-08/api-boundaries-en.svg)
 
-The supplied runtime explicitly disables the application's session rate limiter. Its operational ingress control is the [Nginx configuration](https://github.com/exec-kernel/execkernel-api/blob/8dda949b3cb0cc5c3df2756d55fe3f3d7d343b4c/deploy/nginx/nginx.conf):
+The supplied deployment limits HTTP requests at the ingress, using the [Nginx configuration](https://github.com/exec-kernel/execkernel-api/blob/8dda949b3cb0cc5c3df2756d55fe3f3d7d343b4c/deploy/nginx/nginx.conf):
 
 ```nginx
 limit_req_zone $binary_remote_addr zone=execkernel_ip:10m rate=10r/s;
@@ -92,23 +92,15 @@ The zone is shared within that Nginx instance and uses the connecting IP address
 
 Behind another reverse proxy, the connecting IP may be the proxy's address. Configure trusted client-address handling in your ingress if you need a different key; the supplied file does not use arbitrary forwarded headers as client identity. Multiple independent Nginx instances do not share this zone.
 
-| Control | Key and coverage | Where its accounting lives |
+| Control | Key and coverage | Where it is enforced |
 | --- | --- | --- |
 | Supplied Nginx ingress | Connecting IP; all `/execkernel/` requests. | That Nginx instance's shared zone. |
-| `ExecKernelRateLimitMiddleware` | Trimmed `session_id`; `next` and `resume` by default. | One retained middleware object's PHP memory. |
-| Application's business authorization | The user and execution identified by your application. | Your application; the service token does not implement it. |
+| Engine transition policy | Time between accepted transitions in an execution, when configured. | Core engine; evaluated against session state. |
+| Application business authorization | User and execution identified by your application. | Your application; the service token does not implement it. |
 
-For a custom host that retains its application objects between calls, `createApp()` accepts `rateLimitRequests` and `rateLimitWindowSeconds`; defaults are 30 requests in a 60-second window. `rateLimitTargetEndpoints` or `shouldApplyRateLimit` can select other coverage. The middleware needs a valid JSON object containing a nonempty string `session_id` to select a bucket. Rejected requests without a usable session identity are left to the normal validation path.
+The reusable API does not include an HTTP request limiter. If you embed it in another host, configure request limits at your reverse proxy, gateway or application-owned access layer. Choose a suitable identity and shared accounting for your deployment. Do not rely on an individual PHP process to enforce a deployment-wide quota.
 
-These parameters do not turn PHP memory into a deployment-wide counter. Standard FPM request handling builds a new app for each request; reusing a worker process does not preserve that object's counters. Restarting or replacing a retained object also resets its accounting. This is why `deploy/runtime.php` passes a callback that disables this middleware and relies on Nginx for ingress limiting.
-
-The [middleware scope example](https://docs.execkernel.org/examples/production/api-middleware-scope.php) isolates that distinction. It sets a one-request limit, sends the same synthetic session identity twice through one object, then once through a new object. Its downstream handler only returns `200`; it does not execute a graph or check a token. The result is:
-
-```json
-{"same_object":[200,429],"new_object":200}
-```
-
-The first object's second call receives `429`; a replacement starts with no recorded calls. To run the complete example with the API project's Composer dependencies available, save it in the project root and run `php api-middleware-scope.php`. This demonstrates object lifetime, not a distributed limiter.
+The engine's optional `TransitionRateLimit` remains a separate functional policy. It enforces a minimum interval between graph transitions, not a quota on HTTP requests or reads. See [Security policies and credentials](https://docs.execkernel.org/production/security-credentials/).
 
 ## Recognize admitted, denied and limited requests
 
@@ -176,11 +168,11 @@ The program reports counts of HTTP `200` and `429` and one limited response. Cou
 }
 ```
 
-That rejection happens before PHP. In contrast, the reusable session middleware uses the same error code with `"Rate limit exceeded for session."` and adds `session_id`, `window_seconds` and `max_requests` to `details`. Use the deployment topology and response details together to identify the responsible layer; the error code alone does not distinguish them.
+That rejection happens before PHP. A configured engine transition limit instead returns HTTP `429` with `EK-SEC-POL-003`. These codes distinguish ingress rate limiting from a functional transition rejection.
 
 Successful API responses and these error responses carry `X-Trace-Id`; retain it when reporting a particular request failure. The supplied Nginx security headers also include `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`. These response controls do not replace the token check.
 
-Neither implementation supplies a `Retry-After` header. Your application should slow down after `429`, surface credential failures separately and avoid automatically repeating state-changing requests whose outcome is unknown. The [client error guide](https://docs.execkernel.org/integration/client-errors-transport-diagnostics/) explains that recovery decision: use a retained session identifier to read the confirmed state before choosing another write.
+The supplied Nginx rate-limit response does not include a `Retry-After` header. Your application should slow down after `429`, surface credential failures separately and avoid automatically repeating state-changing requests whose outcome is unknown. The [client error guide](https://docs.execkernel.org/integration/client-errors-transport-diagnostics/) explains that recovery decision: use a retained session identifier to read the confirmed state before choosing another write.
 
 ## Keep size and JSON validation separate from rate control
 

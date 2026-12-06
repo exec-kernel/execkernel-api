@@ -237,7 +237,7 @@ Application errors use:
 }
 ```
 
-The response header carries the same trace ID. Error responses put it inside `error.details` rather than adding the success body's outer `trace_id`. Ordinary exceptions mapped by `ExceptionMiddleware` do not expose the domain exception's full context, severity or hint. The application rate limiter can additionally include `session_id`, `window_seconds` and `max_requests` in `error.details`; Nginx's rate-limit envelope contains only `http` and `trace_id` there.
+The response header carries the same trace ID. Error responses put it inside `error.details` rather than adding the success body's outer `trace_id`. Ordinary exceptions mapped by `ExceptionMiddleware` do not expose the domain exception's full context, severity or hint. Nginx's rate-limit envelope contains only `http` and `trace_id` in `error.details`.
 
 | Condition | HTTP | API code |
 | --- | --- | --- |
@@ -270,6 +270,6 @@ The supplied Nginx ingress adds its own JSON errors: oversized body 413 / `EK-IN
 
 Metrics returns `counts`, `latency_totals`, `latency_counts` and `error_counts`, plus the normal trace decoration. The first three maps use keys such as `POST /execkernel/session/next 200`; error counts use method and endpoint without status. Counts are integers and latency totals are seconds. Empty PHP maps can serialize as `[]`. The response reflects measurements already recorded before its own handler completes.
 
-The metrics response includes `Cache-Control: no-store`. The registry and application rate limiter live in their PHP objects. The default limiter targets next/resume with 30 requests per 60 seconds per session; the supplied FPM deployment disables that limiter and uses ingress limiting. Metrics from a short-lived FPM application are not a cross-request collector. The supplied runtime does not inject a registry, and deployment access blocks the internal route independently. See the [protected opt-in example](https://docs.execkernel.org/production/api-config-access-rate-limits/).
+The metrics response includes `Cache-Control: no-store`. The registry lives in its PHP object. HTTP request limiting is the responsibility of the ingress or the integrating application. Metrics from a short-lived FPM application are not a cross-request collector. The supplied runtime does not inject a registry, and deployment access blocks the internal route independently. See the [protected opt-in example](https://docs.execkernel.org/production/api-config-access-rate-limits/).
 
 Health returns `{"status":"ok","trace_id":"…"}` when its checks succeed. A graph-catalogue validation failure returns 503 with `status: "unavailable"`; a bootstrap failure returns the service-unavailable error envelope. Health describes service readiness, not whether a particular saved session can resume. [SQLite backup, recovery and health](https://docs.execkernel.org/production/sqlite-backup-recovery-health/) explains that operational distinction.
