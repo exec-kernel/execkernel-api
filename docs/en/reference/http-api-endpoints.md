@@ -164,7 +164,7 @@ Full request/response exchanges for all six operations and the missing-session e
 
 Resume loads the server snapshot and regenerates the payload at its current position. It returns the shared session envelope without adding a transition or saving a replacement state. Omitted language uses the snapshot's language, falling back to the graph default if that stored language is empty.
 
-An explicit language changes this response only. For example, resuming in Spanish can return Spanish presentation, while a later next still uses the original start language. Resume does not consume context updates or an uploaded snapshot. A missing or expired session produces HTTP 400 / `EK-INPUT-400` with message `Session not found.`
+An explicit language changes this response only. For example, resuming in Spanish can return Spanish presentation, while a later next still uses the original start language. Resume does not consume context updates or an uploaded snapshot. A missing or expired session produces HTTP 404 / `EK-SESSION-001` with message `Session not found.`
 
 ## Delete and inspect status
 
@@ -227,10 +227,10 @@ Application errors use:
 ```json
 {
   "error": {
-    "code": "EK-INPUT-400",
+    "code": "EK-SESSION-001",
     "message": "Session not found.",
     "details": {
-      "http": 400,
+      "http": 404,
       "trace_id": "reference-error"
     }
   }
@@ -241,18 +241,21 @@ The response header carries the same trace ID. Error responses put it inside `er
 
 | Condition | HTTP | API code |
 | --- | --- | --- |
-| Invalid JSON/fields/context, unsupported language, missing or expired session | 400 | `EK-INPUT-400` |
-| Unknown route or graph | 404 | `EK-FLOW-404` |
-| Missing target node | 404 | `EK-NODE-404` |
-| Missing, invalid or unavailable-from-current-node edge | 400 | `EK-EDGE-404` |
-| Edge blocked by rule/security condition | 403 | `EK-RULE-403` |
-| Edge reuse or detected cycle | 409 | `EK-CYCLE-001` |
-| Conditional persistence conflict | 409 | `EK-STATE-007` |
-| Session integrity failure | 409 | `EK-SEC-SES-001` |
-| Deployment bearer rejection | 401 | `EK-API-003`; includes `WWW-Authenticate`. |
-| Rate limit | 429 | `EK-RATE-429` |
-| Method not allowed by Slim | 405 | `EK-ENGINE-500` |
-| Unhandled engine/adapter failure | 500 | `EK-ENGINE-500` |
+| Invalid JSON or request fields | 400 | `EK-INPUT-400`; `EK-API-001` for domain malformed request |
+| Invalid context key, context limit or unknown language | 400 | `EK-SEC-CTX-001`, `EK-PERF-003`, `EK-META-003` |
+| Unknown route | 404 | `EK-HTTP-404` |
+| Unknown graph or missing target node | 404 | `EK-API-004`, `EK-SELECT-002` |
+| Missing session (including expired entries no longer returned by the store) | 404 | `EK-SESSION-001` |
+| Explicit engine session expiration | 410 | `EK-TIME-002` |
+| Invalid edge or selection | 400 | `EK-SEC-NAV-001`, `EK-SELECT-001` |
+| Blocked edge, rule rejection or security policy | 403 | `EK-SEC-NAV-002`, `EK-RULE-003`, `EK-SEC-CON-001`, `EK-SEC-POL-001/002/004` |
+| Reused edge or cycle | 409 | `EK-SEC-CYC-001`, `EK-CYCLE-001/002/003` |
+| Terminal transition, persistence or concurrency conflict, integrity or history limit | 409 | `EK-STATE-004/007`, `EK-RACE-001`, `EK-LOCK-001`, `EK-SEC-SES-001`, `EK-PERF-004` |
+| Engine transition limit | 429 | `EK-SEC-POL-003` |
+| Deployment bearer rejection | 401 | `EK-API-003` |
+| Request rate limit | 429 | `EK-RATE-429` |
+| Method not allowed | 405 | `EK-HTTP-405` |
+| Unhandled engine/adapter fault | 500 | `EK-ENGINE-500` |
 
 The supplied Nginx ingress adds its own JSON errors: oversized body 413 / `EK-INPUT-400`, rate limit 429 / `EK-RATE-429` and unavailable backend 503 / `EK-ENGINE-500`. Deployment bootstrap failure also returns 503. These responses can occur before a controller runs. See [API configuration, access and rate limits](https://docs.execkernel.org/production/api-config-access-rate-limits/) for the configured limits and [Error codes and exceptions](https://docs.execkernel.org/reference/error-codes-exceptions/) for SDK interpretation.
 

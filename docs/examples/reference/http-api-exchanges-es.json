@@ -365,17 +365,17 @@
       "authenticated": true
     },
     "response": {
-      "http": 400,
+      "http": 404,
       "headers": {
         "Content-Type": "application/json",
         "X-Trace-Id": "9546cadabec0970721c0dbfee5bdd2f1"
       },
       "body": {
         "error": {
-          "code": "EK-INPUT-400",
+          "code": "EK-SESSION-001",
           "message": "Session not found.",
           "details": {
-            "http": 400,
+            "http": 404,
             "trace_id": "9546cadabec0970721c0dbfee5bdd2f1"
           }
         }

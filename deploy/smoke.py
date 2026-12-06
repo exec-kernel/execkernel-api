@@ -44,7 +44,7 @@ assert call("POST", "/execkernel/session/start", {"flow": "demo-flow"}, auth=Fal
 for path in ["/internal/metrics", "/deploy/runtime.php", "/vendor/autoload.php"]:
     call("GET", path, expected=404)
 for flow in ["../composer.lock", "/etc/passwd", "unknown-flow"]:
-    assert call("POST", "/execkernel/graph/inspect", {"flow": flow}, expected=404)["error"]["code"] == "EK-FLOW-404"
+    assert call("POST", "/execkernel/graph/inspect", {"flow": flow}, expected=404)["error"]["code"] == "EK-API-004"
 graph = call("POST", "/execkernel/graph/inspect", {"flow": "complex-demo"})
 assert (len(graph["nodes"]), len(graph["edges"])) == (12, 17)
 for flow, path, terminal in [
@@ -67,7 +67,7 @@ for flow, path, terminal in [
     finally:
         assert call("DELETE", "/execkernel/session/" + encoded)["deleted"] is True
     assert call("DELETE", "/execkernel/session/" + encoded)["deleted"] is True
-    assert call("GET", endpoint, expected=400)["error"]["code"] == "EK-INPUT-400"
-    assert call("POST", "/execkernel/session/resume", {"session_id": sid}, expected=400)["error"]["code"] == "EK-INPUT-400"
+    assert call("GET", endpoint, expected=404)["error"]["code"] == "EK-SESSION-001"
+    assert call("POST", "/execkernel/session/resume", {"session_id": sid}, expected=404)["error"]["code"] == "EK-SESSION-001"
     print("Lifecycle verified:", flow)
 print("Private deployment smoke: OK")

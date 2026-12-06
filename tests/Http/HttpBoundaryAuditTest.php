@@ -90,19 +90,19 @@ final class HttpBoundaryAuditTest extends TestCase
         yield 'nonzero float underflow'=>['/execkernel/session/start','{"flow":"boundary","context":{"n":1e-999}}'];
         yield 'nonfinite context'=>['/execkernel/session/start','{"flow":"boundary","context":{"n":1e999}}'];
         yield 'null language'=>['/execkernel/session/start','{"flow":"boundary","lang":null}'];
-        yield 'unknown language'=>['/execkernel/session/start','{"flow":"boundary","lang":"xx"}'];
-        yield 'reserved context'=>['/execkernel/session/start','{"flow":"boundary","context":{"_integrity":"synthetic-private"}}'];
+        yield 'unknown language'=>['/execkernel/session/start','{"flow":"boundary","lang":"xx"}','EK-META-003'];
+        yield 'reserved context'=>['/execkernel/session/start','{"flow":"boundary","context":{"_integrity":"synthetic-private"}}','EK-SEC-CTX-001'];
         $context=[];for($i=0;$i<129;$i++)$context['k'.$i]=$i;
-        yield 'context budget'=>['/execkernel/session/start',json_encode(['flow'=>'boundary','context'=>$context],JSON_THROW_ON_ERROR)];
+        yield 'context budget'=>['/execkernel/session/start',json_encode(['flow'=>'boundary','context'=>$context],JSON_THROW_ON_ERROR),'EK-PERF-003'];
     }
 
     #[DataProvider('invalidBodies')]
-    public function testInvalidInputsAreClientErrorsBeforePersistence(string $path,string $raw):void
+    public function testInvalidInputsAreClientErrorsBeforePersistence(string $path,string $raw,string $code='EK-INPUT-400'):void
     {
         $store=$this->createMock(SessionStoreInterface::class);
         $store->expects(self::never())->method('save');
         [$http,$p,$wire]=$this->call($this->app($store),$path,$raw);
-        self::assertSame(400,$http);self::assertSame('EK-INPUT-400',$p['error']['code']);
+        self::assertSame(400,$http);self::assertSame($code,$p['error']['code']);
         self::assertStringNotContainsString('synthetic-private',$wire);
     }
 
@@ -144,7 +144,7 @@ final class HttpBoundaryAuditTest extends TestCase
         $app=$this->app($store,$loader);
         foreach(['/execkernel/session/start','/execkernel/graph/inspect'] as $path){
             [$http,$p]=$this->call($app,$path,'{"flow":"wrong"}');
-            self::assertSame(404,$http);self::assertSame('EK-FLOW-404',$p['error']['code']);
+            self::assertSame(404,$http);self::assertSame('EK-API-004',$p['error']['code']);
         }
     }
 

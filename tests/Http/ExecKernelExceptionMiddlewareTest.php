@@ -16,7 +16,7 @@ use ExecKernel\Exception\InvalidEdgeSelectionException;
 use ExecKernel\Exception\MalformedRequestException;
 use ExecKernel\Exception\NodeNotFoundException;
 use ExecKernel\Exception\RuleFailureException;
-use ExecKernelApi\Application\Exceptions\SessionNotFoundException;
+use ExecKernel\Exception\SessionNotFoundException;
 use ExecKernelApi\Http\Middleware\ExecKernelErrorMapper;
 use ExecKernelApi\Http\Middleware\ExecKernelExceptionMiddleware;
 use ExecKernelApi\Http\Middleware\TraceIdMiddleware;
@@ -72,28 +72,28 @@ final class ExecKernelExceptionMiddlewareTest extends TestCase
         self::assertSame('trace-test', $response->getHeaderLine('X-Trace-Id'));
     }
 
-    public function testMapsMalformedRequestToFeInput400(): void
+    public function testPreservesMalformedDomainRequestCode(): void
     {
         [$response, $payload] = $this->handleException(new MalformedRequestException('Bad payload'));
 
         self::assertSame(400, $response->getStatusCode());
-        self::assertSame('EK-INPUT-400', $payload['error']['code']);
+        self::assertSame('EK-API-001', $payload['error']['code']);
     }
 
-    public function testMapsSessionNotFoundToFeInput400(): void
+    public function testPreservesMissingSessionCode(): void
     {
-        [$response, $payload] = $this->handleException(new SessionNotFoundException());
+        [$response, $payload] = $this->handleException(new SessionNotFoundException("missing-session"));
 
-        self::assertSame(400, $response->getStatusCode());
-        self::assertSame('EK-INPUT-400', $payload['error']['code']);
+        self::assertSame(404, $response->getStatusCode());
+        self::assertSame('EK-SESSION-001', $payload['error']['code']);
     }
 
-    public function testMapsFlowNotFoundToFeFlow404(): void
+    public function testPreservesFlowNotFoundCode(): void
     {
         [$response, $payload] = $this->handleException(new FlowNotFoundException('missing-flow'));
 
         self::assertSame(404, $response->getStatusCode());
-        self::assertSame('EK-FLOW-404', $payload['error']['code']);
+        self::assertSame('EK-API-004', $payload['error']['code']);
     }
 
     public function testMapsHttpTooManyRequestsToFeRate429(): void
@@ -107,33 +107,33 @@ final class ExecKernelExceptionMiddlewareTest extends TestCase
         self::assertSame('EK-RATE-429', $payload['error']['code']);
     }
 
-    public function testMapsNodeNotFoundToFeNode404(): void
+    public function testPreservesNodeSelectionCode(): void
     {
         [$response, $payload] = $this->handleException(new NodeNotFoundException(12));
 
         self::assertSame(404, $response->getStatusCode());
-        self::assertSame('EK-NODE-404', $payload['error']['code']);
+        self::assertSame('EK-SELECT-002', $payload['error']['code']);
     }
 
-    public function testMapsEdgeErrorsToFeEdge404(): void
+    public function testPreservesEdgeErrorCode(): void
     {
         [$response, $payload] = $this->handleException(new EdgeNotFoundException(5));
 
         self::assertSame(400, $response->getStatusCode());
-        self::assertSame('EK-EDGE-404', $payload['error']['code']);
+        self::assertSame('EK-SELECT-001', $payload['error']['code']);
     }
 
-    public function testMapsEdgeSelectionErrorsToFeEdge404(): void
+    public function testPreservesEdgeSelectionErrors(): void
     {
         [$selectionResponse, $selectionPayload] = $this->handleException(new InvalidEdgeSelectionException(3, 7));
 
         self::assertSame(400, $selectionResponse->getStatusCode());
-        self::assertSame('EK-EDGE-404', $selectionPayload['error']['code']);
+        self::assertSame('EK-SELECT-001', $selectionPayload['error']['code']);
 
         [$notAllowedResponse, $notAllowedPayload] = $this->handleException(new EdgeNotAllowedException(8, 2));
 
         self::assertSame(400, $notAllowedResponse->getStatusCode());
-        self::assertSame('EK-EDGE-404', $notAllowedPayload['error']['code']);
+        self::assertSame('EK-SELECT-001', $notAllowedPayload['error']['code']);
     }
 
     public function testMapsCycleErrorsToFeCycle001(): void
@@ -144,38 +144,38 @@ final class ExecKernelExceptionMiddlewareTest extends TestCase
         self::assertSame('EK-CYCLE-001', $payload['error']['code']);
     }
 
-    public function testMapsInfiniteLoopRiskToFeCycle001(): void
+    public function testPreservesInfiniteLoopRiskCode(): void
     {
         [$response, $payload] = $this->handleException(new InfiniteLoopRiskException());
 
         self::assertSame(409, $response->getStatusCode());
-        self::assertSame('EK-CYCLE-001', $payload['error']['code']);
+        self::assertSame('EK-CYCLE-003', $payload['error']['code']);
     }
 
-    public function testMapsRuleErrorsToFeRule403(): void
+    public function testPreservesBlockedNavigationCode(): void
     {
         [$response, $payload] = $this->handleException(new ForbiddenEdgeException(3, 'rule', 'blocked'));
 
         self::assertSame(403, $response->getStatusCode());
-        self::assertSame('EK-RULE-403', $payload['error']['code']);
+        self::assertSame('EK-SEC-NAV-002', $payload['error']['code']);
     }
 
-    public function testMapsRuleFailureExceptionsToFeRule403(): void
+    public function testPreservesDistinctRuleFailureCodes(): void
     {
         [$conditionResponse, $conditionPayload] = $this->handleException(new EdgeConditionBlockedException(3));
 
         self::assertSame(403, $conditionResponse->getStatusCode());
-        self::assertSame('EK-RULE-403', $conditionPayload['error']['code']);
+        self::assertSame('EK-RULE-003', $conditionPayload['error']['code']);
 
         [$policyResponse, $policyPayload] = $this->handleException(new ForbiddenEdgePolicyException(4));
 
         self::assertSame(403, $policyResponse->getStatusCode());
-        self::assertSame('EK-RULE-403', $policyPayload['error']['code']);
+        self::assertSame('EK-SEC-POL-001', $policyPayload['error']['code']);
 
         [$ruleResponse, $rulePayload] = $this->handleException(new RuleFailureException('rule'));
 
         self::assertSame(403, $ruleResponse->getStatusCode());
-        self::assertSame('EK-RULE-403', $rulePayload['error']['code']);
+        self::assertSame('EK-SEC-CON-001', $rulePayload['error']['code']);
     }
 
     public function testMapsJsonEncodeErrorsToFeEngine500(): void

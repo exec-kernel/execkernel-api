@@ -60,8 +60,8 @@ final class NullSessionStoreIntegrationTest extends TestCase
         $nextResponse = $this->app->handle($nextRequest);
         $nextPayload = json_decode((string) $nextResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $nextResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $nextPayload['error']['code']);
+        self::assertSame(404, $nextResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $nextPayload['error']['code']);
         self::assertSame('Session not found.', $nextPayload['error']['message']);
 
         $resumeRequest = $this->jsonRequest('POST', '/execkernel/session/resume', [
@@ -70,8 +70,8 @@ final class NullSessionStoreIntegrationTest extends TestCase
         $resumeResponse = $this->app->handle($resumeRequest);
         $resumePayload = json_decode((string) $resumeResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $resumeResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $resumePayload['error']['code']);
+        self::assertSame(404, $resumeResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $resumePayload['error']['code']);
         self::assertSame('Session not found.', $resumePayload['error']['message']);
     }
 

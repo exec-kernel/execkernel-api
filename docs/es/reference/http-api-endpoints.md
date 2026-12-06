@@ -164,7 +164,7 @@ Los intercambios completos de las seis operaciones y del error de sesión ausent
 
 Resume carga el snapshot del servidor y regenera el payload en su posición actual. Devuelve el envelope compartido sin añadir una transición ni guardar otro estado. Si omites el idioma, utiliza el del snapshot y recurre al idioma por defecto del grafo cuando el guardado está vacío.
 
-Un idioma explícito cambia únicamente esa respuesta. Recuperar en español puede devolver presentación en español mientras un next posterior sigue utilizando el idioma de inicio. Resume no consume actualizaciones de contexto ni un snapshot subido. Una sesión ausente o caducada produce HTTP 400 / `EK-INPUT-400` con mensaje `Session not found.`
+Un idioma explícito cambia únicamente esa respuesta. Recuperar en español puede devolver presentación en español mientras un next posterior sigue utilizando el idioma de inicio. Resume no consume actualizaciones de contexto ni un snapshot subido. Una sesión ausente o caducada produce HTTP 404 / `EK-SESSION-001` con mensaje `Session not found.`
 
 ## Borrar y consultar el estado
 
@@ -227,10 +227,10 @@ Los errores de aplicación utilizan:
 ```json
 {
   "error": {
-    "code": "EK-INPUT-400",
+    "code": "EK-SESSION-001",
     "message": "Session not found.",
     "details": {
-      "http": 400,
+      "http": 404,
       "trace_id": "reference-error"
     }
   }
@@ -241,18 +241,21 @@ La cabecera de respuesta contiene el mismo ID de traza. Los errores lo sitúan e
 
 | Condición | HTTP | Código de API |
 | --- | --- | --- |
-| JSON/campos/contexto inválidos, idioma no admitido, sesión ausente o caducada | 400 | `EK-INPUT-400` |
-| Ruta o grafo desconocidos | 404 | `EK-FLOW-404` |
-| Nodo de destino ausente | 404 | `EK-NODE-404` |
-| Arista ausente, inválida o no elegible desde el nodo actual | 400 | `EK-EDGE-404` |
-| Arista bloqueada por regla/condición de seguridad | 403 | `EK-RULE-403` |
-| Reutilización de arista o ciclo detectado | 409 | `EK-CYCLE-001` |
-| Conflicto de persistencia condicional | 409 | `EK-STATE-007` |
-| Fallo de integridad de sesión | 409 | `EK-SEC-SES-001` |
-| Rechazo de bearer del despliegue | 401 | `EK-API-003`; incluye `WWW-Authenticate`. |
+| JSON o campos de petición inválidos | 400 | `EK-INPUT-400`; `EK-API-001` para petición mal formada del dominio |
+| Clave de contexto inválida, límite de contexto o idioma desconocido | 400 | `EK-SEC-CTX-001`, `EK-PERF-003`, `EK-META-003` |
+| Ruta desconocida | 404 | `EK-HTTP-404` |
+| Grafo desconocido o nodo destino ausente | 404 | `EK-API-004`, `EK-SELECT-002` |
+| Sesión ausente (incluidas las caducadas que el almacén ya no devuelve) | 404 | `EK-SESSION-001` |
+| Caducidad de sesión detectada por el motor | 410 | `EK-TIME-002` |
+| Arista o selección inválida | 400 | `EK-SEC-NAV-001`, `EK-SELECT-001` |
+| Arista bloqueada, rechazo de regla o política de seguridad | 403 | `EK-SEC-NAV-002`, `EK-RULE-003`, `EK-SEC-CON-001`, `EK-SEC-POL-001/002/004` |
+| Arista reutilizada o ciclo | 409 | `EK-SEC-CYC-001`, `EK-CYCLE-001/002/003` |
+| Transición terminal, conflicto de persistencia o concurrencia, integridad o límite de historial | 409 | `EK-STATE-004/007`, `EK-RACE-001`, `EK-LOCK-001`, `EK-SEC-SES-001`, `EK-PERF-004` |
+| Límite de transiciones del motor | 429 | `EK-SEC-POL-003` |
+| Rechazo de bearer del despliegue | 401 | `EK-API-003` |
 | Límite de peticiones | 429 | `EK-RATE-429` |
-| Método no permitido por Slim | 405 | `EK-ENGINE-500` |
-| Fallo del motor/adaptador no manejado | 500 | `EK-ENGINE-500` |
+| Método no permitido | 405 | `EK-HTTP-405` |
+| Fallo interno del motor/adaptador | 500 | `EK-ENGINE-500` |
 
 El Nginx suministrado añade sus errores JSON: cuerpo excesivo 413 / `EK-INPUT-400`, límite de ingreso 429 / `EK-RATE-429` y backend no disponible 503 / `EK-ENGINE-500`. El fallo de arranque del despliegue también devuelve 503. Estas respuestas pueden producirse antes de ejecutar un controlador. [Configuración, acceso y límites de la API](https://docs.execkernel.org/es/production/api-config-access-rate-limits/) detalla los límites; [Códigos de error y excepciones](https://docs.execkernel.org/es/reference/error-codes-exceptions/), la interpretación de los SDK.
 

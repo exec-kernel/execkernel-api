@@ -217,7 +217,7 @@ curl --fail-with-body --silent --show-error \
   --header "Authorization: Bearer $EXECKERNEL_API_TOKEN"
 ```
 
-A successful response contains `deleted: true` and the session identifier, plus its request trace. Once removed, the session cannot be resumed. In this API, trying to resume a missing or expired session returns HTTP `400` with `EK-INPUT-400` and the message `Session not found.`
+A successful response contains `deleted: true` and the session identifier, plus its request trace. Once removed, the session cannot be resumed. In this API, trying to resume a missing or expired session returns HTTP `404` with `EK-SESSION-001` and the message `Session not found.`
 
 The lifecycle routes serve these distinct purposes:
 
@@ -236,7 +236,7 @@ Read the HTTP status and JSON body together. Successful operations above return 
 ```json
 {
   "error": {
-    "code": "EK-RULE-403",
+    "code": "EK-SEC-NAV-002",
     "message": "Edge blocked by security conditions.",
     "details": {
       "http": 403,
@@ -251,9 +251,11 @@ The API's diagnostic message is shown as returned; `lang` selects graph presenta
 | Response | Check or action |
 | --- | --- |
 | `401 / EK-API-003` | Check the deployment credential. |
-| `400 / EK-INPUT-400` | Check the input fields; the message also identifies a missing session. |
-| `403 / EK-RULE-403` | Explain the rejected choice and recover the available options. |
-| `404 / EK-FLOW-404` | Check the graph identity, or the route if it was not one of the defined endpoints. |
+| `400 / EK-INPUT-400` | Check the request fields. |
+| `404 / EK-SESSION-001` | Check the session identifier or store expiration. |
+| `403 / EK-SEC-NAV-002` | Explain the rejected choice and recover the available options. |
+| `404 / EK-API-004` | Check the graph identity. |
+| `404 / EK-HTTP-404` | Check the HTTP route. |
 | `409 / EK-STATE-007` | Recover the session before resolving a conflicting save. |
 
 The curl examples use `--fail-with-body` so an HTTP error produces a failing exit code while preserving the response body. A connection error is different: if the response to a choice is lost, the API may already have saved it. Use the known session identifier to recover the current state before deciding what to send next.

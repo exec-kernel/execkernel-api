@@ -217,7 +217,7 @@ curl --fail-with-body --silent --show-error \
   --header "Authorization: Bearer $EXECKERNEL_API_TOKEN"
 ```
 
-Una respuesta correcta contiene `deleted: true` y el identificador de sesión, además de la traza de la petición. Una vez eliminada, la sesión no se puede recuperar. En esta API, intentar recuperar una sesión inexistente o caducada devuelve HTTP `400` con `EK-INPUT-400` y el mensaje `Session not found.`
+Una respuesta correcta contiene `deleted: true` y el identificador de sesión, además de la traza de la petición. Una vez eliminada, la sesión no se puede recuperar. En esta API, intentar recuperar una sesión inexistente o caducada devuelve HTTP `404` con `EK-SESSION-001` y el mensaje `Session not found.`
 
 Las rutas del ciclo de sesión tienen estas funciones:
 
@@ -236,7 +236,7 @@ Lee conjuntamente el estado HTTP y el cuerpo JSON. Las operaciones correctas de 
 ```json
 {
   "error": {
-    "code": "EK-RULE-403",
+    "code": "EK-SEC-NAV-002",
     "message": "Edge blocked by security conditions.",
     "details": {
       "http": 403,
@@ -251,9 +251,11 @@ El mensaje de diagnóstico de la API se muestra tal como se recibe; `lang` selec
 | Respuesta | Comprobación o acción |
 | --- | --- |
 | `401 / EK-API-003` | Comprueba la credencial del despliegue. |
-| `400 / EK-INPUT-400` | Comprueba los campos de entrada; el mensaje también permite identificar una sesión inexistente. |
-| `403 / EK-RULE-403` | Explica el rechazo de la elección y recupera las opciones disponibles. |
-| `404 / EK-FLOW-404` | Comprueba la identidad del grafo, o la ruta si no era uno de los endpoints definidos. |
+| `400 / EK-INPUT-400` | Comprueba los campos de petición. |
+| `404 / EK-SESSION-001` | Comprueba el identificador de sesión o la caducidad en el almacén. |
+| `403 / EK-SEC-NAV-002` | Explica el rechazo de la elección y recupera las opciones disponibles. |
+| `404 / EK-API-004` | Comprueba la identidad del grafo. |
+| `404 / EK-HTTP-404` | Comprueba la ruta HTTP. |
 | `409 / EK-STATE-007` | Recupera la sesión antes de resolver un conflicto de guardado. |
 
 Los ejemplos de curl utilizan `--fail-with-body` para que un error HTTP produzca un código de salida de fallo conservando el cuerpo de la respuesta. Un fallo de conexión es distinto: si se pierde la respuesta de una elección, la API puede haberla guardado ya. Utiliza el identificador de sesión conocido para recuperar el estado actual antes de decidir qué enviar después.

@@ -32,7 +32,7 @@ final class DeploymentAccessMiddleware implements MiddlewareInterface
         // the internal-route exclusion before evaluating credentials.
         // The in-memory registry is not a cross-request collector under FPM.
         if (str_starts_with(rawurldecode($path), '/internal/')) {
-            return $this->error($request, 404, 'EK-FLOW-404', 'Not Found');
+            return $this->error($request, 404, 'EK-HTTP-404', 'Not Found');
         }
         $headers = $request->getHeader('Authorization');
         $authorization = count($headers) === 1 ? $headers[0] : '';

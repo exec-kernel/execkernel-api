@@ -16,7 +16,7 @@ use ExecKernelApi\Application\Ports\SessionStoreInterface;
 use ExecKernelApi\Application\Dto\NextRequest;
 use ExecKernelApi\Application\Dto\ResumeRequest;
 use ExecKernelApi\Application\Dto\StartRequest;
-use ExecKernelApi\Application\Exceptions\SessionNotFoundException;
+use ExecKernel\Exception\SessionNotFoundException;
 use ExecKernelApi\Application\Session\SessionSnapshot;
 use ExecKernelApi\Application\Services\ExecKernelSessionService;
 use PHPUnit\Framework\TestCase;

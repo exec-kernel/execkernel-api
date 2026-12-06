@@ -529,10 +529,12 @@ final class ExecKernelValidationMatrixTest extends TestCase
     {
         $payload = $this->decodeResponse($response);
 
-        self::assertSame(400, $response->getStatusCode());
-        self::assertSame('EK-INPUT-400', $payload['error']['code']);
+        $missing = $message === 'Session not found.';
+        $status = $missing ? 404 : 400;
+        self::assertSame($status, $response->getStatusCode());
+        self::assertSame($missing ? 'EK-SESSION-001' : 'EK-INPUT-400', $payload['error']['code']);
         self::assertSame($message, $payload['error']['message']);
-        self::assertSame(400, $payload['error']['details']['http']);
+        self::assertSame($status, $payload['error']['details']['http']);
         self::assertArrayHasKey('trace_id', $payload['error']['details']);
         self::assertSame($payload['error']['details']['trace_id'], $response->getHeaderLine('X-Trace-Id'));
     }

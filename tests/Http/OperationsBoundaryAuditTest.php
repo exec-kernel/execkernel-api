@@ -35,10 +35,10 @@ final class OperationsBoundaryAuditTest extends TestCase
         $metrics=new EndpointMetricsRegistry();$app=$this->app($metrics);
         foreach(['secret-id-one','secret-id-two'] as $id){
             $r=$app->handle($this->request('GET',"/execkernel/sessions/$id/status"));
-            self::assertSame(400,$r->getStatusCode());
+            self::assertSame(404,$r->getStatusCode());
         }
         $app->handle($this->request('GET','/unknown/synthetic-private'));
-        self::assertSame(2,$metrics->counts()['GET /execkernel/sessions/{session_id}/status 400']??0);
+        self::assertSame(2,$metrics->counts()['GET /execkernel/sessions/{session_id}/status 404']??0);
         self::assertSame(1,$metrics->counts()['GET <unmatched> 404']??0);
         self::assertStringNotContainsString('secret-id',json_encode($metrics->counts()));
         self::assertStringNotContainsString('synthetic-private',json_encode($metrics->counts()));

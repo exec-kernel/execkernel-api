@@ -67,7 +67,7 @@ final class ExecKernelErrorHandlerTest extends TestCase
 
         [$response, $payload] = $this->handleError($request, $exception);
 
-        self::assertSame('EK-FLOW-404', $payload['error']['code']);
+        self::assertSame('EK-HTTP-404', $payload['error']['code']);
         self::assertSame('Not Found', $payload['error']['message']);
         self::assertSame(404, $payload['error']['details']['http']);
         self::assertSame('trace-missing', $payload['error']['details']['trace_id']);

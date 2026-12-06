@@ -44,7 +44,7 @@ final class ExecKernelErrorMappingIntegrationTest extends TestCase
         self::assertSame($payload['error']['details']['trace_id'], $response->getHeaderLine('X-Trace-Id'));
     }
 
-    public function testUnknownRouteReturnsFeFlow404(): void
+    public function testUnknownRouteReturnsHttp404(): void
     {
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/missing');
 
@@ -52,7 +52,7 @@ final class ExecKernelErrorMappingIntegrationTest extends TestCase
         $payload = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(404, $response->getStatusCode());
-        self::assertSame('EK-FLOW-404', $payload['error']['code']);
+        self::assertSame('EK-HTTP-404', $payload['error']['code']);
         self::assertSame('Not Found', $payload['error']['message']);
         self::assertSame(404, $payload['error']['details']['http']);
         self::assertArrayHasKey('trace_id', $payload['error']['details']);
@@ -158,7 +158,7 @@ final class ExecKernelErrorMappingIntegrationTest extends TestCase
         $payload = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(400, $response->getStatusCode());
-        self::assertSame('EK-EDGE-404', $payload['error']['code']);
+        self::assertSame('EK-SEC-NAV-001', $payload['error']['code']);
         self::assertSame('Edge not found.', $payload['error']['message']);
         self::assertSame(400, $payload['error']['details']['http']);
         self::assertArrayHasKey('trace_id', $payload['error']['details']);

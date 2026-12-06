@@ -14,5 +14,5 @@ $t=$client->navigate($s,10);check($t->nodeId===2&&$t->context['v']===1.0,'termin
 check($client->status($s->sessionId)->nodeStatus==='terminal','status');
 check($client->destroy($s->sessionId),'delete');
 try{$client->resume($s->sessionId);throw new RuntimeException('missing error');}
-catch(ExecKernelException $e){check($e->code()==='EK-INPUT-400'&&($e->details()['http']??null)===400&&isset($e->details()['trace_id']),'public error');}
+catch(ExecKernelException $e){check($e->code()==='EK-SESSION-001'&&($e->details()['http']??null)===404&&isset($e->details()['trace_id']),'public error');}
 echo "PHP SDK through real ingress/auth/FPM: PASS\n";

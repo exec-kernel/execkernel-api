@@ -22,9 +22,9 @@ if (!baseUrl) throw new Error('Base URL required');
   assert.equal(await client.destroy(session.sessionId), true);
   assert.equal(await client.destroy(session.sessionId), true); // Server-side idempotence.
   for (const [operation, code, status] of [
-    [() => client.status(session.sessionId), 'EK-INPUT-400', 400],
-    [() => client.restoreSession(session.sessionId), 'EK-INPUT-400', 400],
-    [() => client.inspect('missing-flow'), 'EK-FLOW-404', 404],
+    [() => client.status(session.sessionId), 'EK-SESSION-001', 404],
+    [() => client.restoreSession(session.sessionId), 'EK-SESSION-001', 404],
+    [() => client.inspect('missing-flow'), 'EK-API-004', 404],
   ]) {
     await assert.rejects(operation, (error) => {
       assert.ok(error instanceof ExecKernelError);
@@ -34,5 +34,5 @@ if (!baseUrl) throw new Error('Base URL required');
       return true;
     });
   }
-  console.log('JS SDK: inspect, start, next, active/terminal status, resume, destroy twice, 400/404 with trace — OK');
+  console.log('JS SDK: inspect, start, next, active/terminal status, resume, destroy twice, 404 domain errors with trace — OK');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

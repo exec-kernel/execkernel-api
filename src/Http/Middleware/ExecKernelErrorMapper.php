@@ -4,75 +4,76 @@ declare(strict_types=1);
 
 namespace ExecKernelApi\Http\Middleware;
 
-use ExecKernel\Exception\ConditionEvaluationException;
-use ExecKernel\Exception\ContextLimitExceededException;
-use ExecKernel\Exception\InvalidContextKeyException;
-use ExecKernel\Exception\UnknownLanguageException;
-use ExecKernel\Exception\DirectCycleException;
-use ExecKernel\Exception\EdgeConditionBlockedException;
-use ExecKernel\Exception\EdgeNotAllowedException;
-use ExecKernel\Exception\EdgeNotFoundException;
-use ExecKernel\Exception\EdgeReuseException;
-use ExecKernel\Exception\FlowNotFoundException;
-use ExecKernel\Exception\ForbiddenEdgeException;
-use ExecKernel\Exception\ForbiddenEdgePolicyException;
-use ExecKernel\Exception\InfiniteLoopRiskException;
-use ExecKernel\Exception\InvalidEdgeException;
-use ExecKernel\Exception\InvalidEdgeSelectionException;
-use ExecKernel\Exception\LoaderInvalidArrayException;
-use ExecKernel\Exception\MalformedRequestException;
-use ExecKernel\Exception\NodeNotFoundException;
-use ExecKernel\Exception\RaulCycleException;
-use ExecKernel\Exception\RuleFailureException;
-use ExecKernel\Exception\SessionExpiredException;
-use ExecKernel\Exception\SessionPersistenceConflictException;
-use ExecKernel\Exception\SessionIntegrityException;
-use ExecKernel\Exception\SessionNotFoundException as EngineSessionNotFoundException;
-use ExecKernelApi\Application\Exceptions\SessionNotFoundException;
+use ExecKernel\Application\Api\Middleware\ErrorHttpMapper;
+use ExecKernel\Exception as Domain;
 use Slim\Exception\HttpBadRequestException;
 use Slim\Exception\HttpException;
-use Slim\Exception\HttpNotFoundException;
 
 final class ExecKernelErrorMapper
 {
-    /**
-     * @return array{code: string, http: int, message: string}
-     */
+    /** Known functional errors only. Arbitrary codes, messages and contexts are not public. */
+    private const FUNCTIONAL = [
+        Domain\SessionNotFoundException::class => ['EK-SESSION-001', 'Session not found.'],
+        Domain\SessionExpiredException::class => ['EK-TIME-002', 'Session expired.'],
+        Domain\SessionPersistenceConflictException::class => ['EK-STATE-007', 'SessionState persistence conflict.'],
+        Domain\SessionIntegrityException::class => ['EK-SEC-SES-001', 'Session integrity check failed.'],
+        Domain\InvalidContextKeyException::class => ['EK-SEC-CTX-001', 'Invalid or forbidden context key.'],
+        Domain\ContextLimitExceededException::class => ['EK-PERF-003', 'Context exceeds the allowed limit.'],
+        Domain\UnknownLanguageException::class => ['EK-META-003', 'Unrecognized language.'],
+        Domain\FlowNotFoundException::class => ['EK-API-004', 'Flow not found.'],
+        Domain\NodeNotFoundException::class => ['EK-SELECT-002', 'Target node does not match.'],
+        Domain\InvalidNodeSelectionException::class => ['EK-SELECT-002', 'Target node does not match.'],
+        Domain\EdgeNotFoundException::class => ['EK-SELECT-001', 'Edge not found.'],
+        Domain\EdgeNotAllowedException::class => ['EK-SELECT-001', 'Edge is not allowed from the current node.'],
+        Domain\InvalidEdgeSelectionException::class => ['EK-SELECT-001', 'Invalid edge selection for the current state.'],
+        Domain\EdgeReuseException::class => ['EK-CYCLE-001', 'This edge has already been used in the session.'],
+        Domain\RaulCycleException::class => ['EK-SEC-CYC-001', 'Edge repeated in the session.'],
+        Domain\DirectCycleException::class => ['EK-CYCLE-002', 'Direct self-loop detected in the graph.'],
+        Domain\InfiniteLoopRiskException::class => ['EK-CYCLE-003', 'Pattern detected that may cause loops.'],
+        Domain\ForbiddenEdgeException::class => ['EK-SEC-NAV-002', 'Edge blocked by security conditions.'],
+        Domain\ForbiddenEdgePolicyException::class => ['EK-SEC-POL-001', 'Edge forbidden by the security policy.'],
+        Domain\EdgeConditionBlockedException::class => ['EK-RULE-003', 'Edge conditions not satisfied.'],
+        Domain\ConditionEvaluationException::class => ['EK-RULE-003', 'Condition evaluation failed.'],
+        Domain\RuleFailureException::class => ['EK-SEC-CON-001', 'Invalid or failed rule.'],
+        Domain\TerminalNodeTransitionException::class => ['EK-STATE-004', 'Cannot continue from a terminal node.'],
+        Domain\MaxDepthExceededException::class => ['EK-SEC-POL-002', 'Maximum allowed depth exceeded.'],
+        Domain\TransitionRateLimitExceededException::class => ['EK-SEC-POL-003', 'Allowed transition limit exceeded.'],
+        Domain\SessionStateSizeExceededException::class => ['EK-SEC-POL-004', 'Session size exceeds the allowed limit.'],
+        Domain\HistoryLimitExceededException::class => ['EK-PERF-004', 'History exceeds the allowed limit.'],
+        Domain\ConcurrentNavigationException::class => ['EK-RACE-001', 'Concurrent navigation detected.'],
+        Domain\SessionLockNotAcquiredException::class => ['EK-LOCK-001', 'Could not acquire the session lock.'],
+    ];
+
+    /** @return array{code: string, http: int, message: string} */
     public function map(\Throwable $exception): array
     {
-        $message = $exception->getMessage() !== '' ? $exception->getMessage() : 'Unexpected error';
-
-        if ($exception instanceof EngineSessionNotFoundException
-            || $exception instanceof SessionExpiredException
-            || $exception instanceof SessionNotFoundException
-        ) {
-            return ['code' => 'EK-INPUT-400', 'http' => 400, 'message' => 'Session not found.'];
+        if ($exception instanceof Domain\InvalidEdgeException) {
+            return [
+                'code' => $exception->ekCode,
+                'http' => 400,
+                'message' => ($exception->context['reason'] ?? null) === 'edge_not_found'
+                    ? 'Edge not found.' : 'Invalid edge for the current node.',
+            ];
         }
 
-        if ($exception instanceof SessionPersistenceConflictException) {
-            return ['code'=>'EK-STATE-007','http'=>409,'message'=>'SessionState persistence conflict.'];
+        $functional = self::FUNCTIONAL[$exception::class] ?? null;
+        if ($exception instanceof Domain\ExecKernelException && $functional !== null
+            && $exception->ekCode === $functional[0]) {
+            return [
+                'code' => $exception->ekCode,
+                'http' => (new ErrorHttpMapper())->resolveStatus($exception),
+                'message' => $functional[1],
+            ];
         }
-        if ($exception instanceof SessionIntegrityException) {
-            return ['code'=>'EK-SEC-SES-001','http'=>409,'message'=>'Session integrity check failed.'];
-        }
-        if ($exception instanceof InvalidContextKeyException) {
-            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Invalid or forbidden context key.'];
-        }
-        if ($exception instanceof ContextLimitExceededException) {
-            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Context exceeds the allowed limit.'];
-        }
-        if ($exception instanceof UnknownLanguageException) {
-            return ['code'=>'EK-INPUT-400','http'=>400,'message'=>'Unrecognized language.'];
-        }
+
         if ($exception instanceof HttpBadRequestException
             || $exception instanceof \InvalidArgumentException
-            || $exception instanceof MalformedRequestException
+            || $exception instanceof Domain\MalformedRequestException
         ) {
+            $message = $exception->getMessage();
             if (preg_match('//u', $message) !== 1) {
-                return ['code'=>'EK-ENGINE-500','http'=>500,'message'=>'Unexpected error'];
+                return $this->internalError();
             }
-            // Only the fixed request-validation messages are public. An
-            // arbitrary adapter/engine exception can contain private data.
             $public = [
                 'Invalid JSON payload',
                 'flow must be a non-empty string or integer',
@@ -87,99 +88,40 @@ final class ExecKernelErrorMapper
                 'context must not contain nested objects',
                 'context contains unsupported value',
             ];
-            return ['code'=>'EK-INPUT-400','http'=>400,
-                'message'=>in_array($message,$public,true)?$message:'Invalid request.'];
-        }
-
-        if ($exception instanceof HttpNotFoundException) {
-            return ['code' => 'EK-FLOW-404', 'http' => 404, 'message' => 'Not Found'];
-        }
-
-        if ($exception instanceof FlowNotFoundException) {
-            return ['code' => 'EK-FLOW-404', 'http' => 404, 'message' => 'Flow not found.'];
-        }
-
-        // ArrayGraphLoader distinguishes a graph identifier mismatch via these context keys.
-        // Do not turn other malformed graph payloads into a not-found response.
-        if ($exception instanceof LoaderInvalidArrayException
-            && array_key_exists('graph_code', $exception->context)
-            && array_key_exists('payload_graph_code', $exception->context)
-        ) {
-            return ['code' => 'EK-FLOW-404', 'http' => 404, 'message' => 'Flow not found.'];
-        }
-
-        if ($exception instanceof NodeNotFoundException) {
-            return ['code' => 'EK-NODE-404', 'http' => 404, 'message' => 'Target node does not match.'];
-        }
-
-        if ($exception instanceof EdgeNotFoundException
-            || $exception instanceof EdgeNotAllowedException
-            || $exception instanceof InvalidEdgeException
-            || $exception instanceof InvalidEdgeSelectionException
-        ) {
-            $message = $exception instanceof EdgeNotFoundException ? 'Edge not found.'
-                : ($exception instanceof EdgeNotAllowedException ? 'Edge is not allowed from the current node.' : 'Invalid edge for the current node.');
-            if ($exception instanceof InvalidEdgeException) {
-                $reason = $exception->context['reason'] ?? null;
-                if ($reason === 'edge_not_found') {
-                    $message = 'Edge not found.';
-                }
-            }
-            if ($exception instanceof InvalidEdgeSelectionException) {
-                $message = 'Invalid edge for the current node.';
-            }
-
-            return ['code' => 'EK-EDGE-404', 'http' => 400, 'message' => $message];
-        }
-
-        if ($exception instanceof EdgeReuseException
-            || $exception instanceof RaulCycleException
-            || $exception instanceof DirectCycleException
-            || $exception instanceof InfiniteLoopRiskException
-        ) {
-            $message = 'Edge repeated in the session.';
-
-            return ['code' => 'EK-CYCLE-001', 'http' => 409, 'message' => $message];
-        }
-
-        if ($exception instanceof ForbiddenEdgeException
-            || $exception instanceof RuleFailureException
-            || $exception instanceof ConditionEvaluationException
-            || $exception instanceof ForbiddenEdgePolicyException
-            || $exception instanceof EdgeConditionBlockedException
-        ) {
-            return ['code' => 'EK-RULE-403', 'http' => 403, 'message' => 'Edge blocked by security conditions.'];
+            return [
+                'code' => $exception instanceof Domain\MalformedRequestException ? $exception->ekCode : 'EK-INPUT-400',
+                'http' => 400,
+                'message' => in_array($message, $public, true) ? $message : 'Invalid request.',
+            ];
         }
 
         if ($exception instanceof HttpException) {
-            $statusCode = $exception->getCode() ?: $exception->getStatusCode();
-
-            if ($statusCode === 404) {
-                return ['code' => 'EK-FLOW-404', 'http' => 404, 'message' => 'Not Found'];
+            $status = $exception->getCode();
+            if ($status < 400 || $status > 599) {
+                return $this->internalError();
             }
-
             return [
-                'code' => $this->mapErrorCode($statusCode),
-                'http' => $statusCode,
-                'message' => match ($statusCode) {
-                    400 => 'Invalid request.', 403 => 'Forbidden', 405 => 'Method Not Allowed',
-                    409 => 'Conflict', 429 => 'Too Many Requests', default => 'Unexpected error',
+                'code' => match ($status) {
+                    400 => 'EK-INPUT-400',
+                    401 => 'EK-API-003',
+                    429 => 'EK-RATE-429',
+                    default => $status >= 500 ? 'EK-ENGINE-500' : 'EK-HTTP-' . $status,
+                },
+                'http' => $status,
+                'message' => match ($status) {
+                    400 => 'Invalid request.', 401 => 'Unauthorized.', 403 => 'Forbidden',
+                    404 => 'Not Found', 405 => 'Method Not Allowed', 409 => 'Conflict',
+                    429 => 'Too Many Requests', default => 'Unexpected error',
                 },
             ];
         }
 
-        return ['code' => 'EK-ENGINE-500', 'http' => 500, 'message' => 'Unexpected error'];
+        return $this->internalError();
     }
 
-    private function mapErrorCode(int $statusCode): string
+    /** @return array{code: string, http: int, message: string} */
+    private function internalError(): array
     {
-        return match ($statusCode) {
-            400 => 'EK-INPUT-400',
-            403 => 'EK-RULE-403',
-            404 => 'EK-FLOW-404',
-            409 => 'EK-CYCLE-001',
-            429 => 'EK-RATE-429',
-            default => 'EK-ENGINE-500',
-        };
+        return ['code' => 'EK-ENGINE-500', 'http' => 500, 'message' => 'Unexpected error'];
     }
 }

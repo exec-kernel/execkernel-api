@@ -179,8 +179,8 @@ final class ExecKernelHandlerIntegrationTest extends TestCase
         $resumeResponse = $this->app->handle($resumeRequest);
         $resumePayload = json_decode((string) $resumeResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $resumeResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $resumePayload['error']['code']);
+        self::assertSame(404, $resumeResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $resumePayload['error']['code']);
 
         $invalidDeleteRequest = $this->request('DELETE', '/execkernel/session/%20');
         $invalidDeleteResponse = $this->app->handle($invalidDeleteRequest);
@@ -226,7 +226,7 @@ final class ExecKernelHandlerIntegrationTest extends TestCase
         $deletePayload = json_decode((string) $deleteResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(404, $deleteResponse->getStatusCode());
-        self::assertSame('EK-FLOW-404', $deletePayload['error']['code']);
+        self::assertSame('EK-HTTP-404', $deletePayload['error']['code']);
         self::assertSame('Not Found', $deletePayload['error']['message']);
         self::assertArrayHasKey('trace_id', $deletePayload['error']['details']);
     }
@@ -256,8 +256,8 @@ final class ExecKernelHandlerIntegrationTest extends TestCase
         $resumeResponse = $app->handle($resumeRequest);
         $resumePayload = json_decode((string) $resumeResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $resumeResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $resumePayload['error']['code']);
+        self::assertSame(404, $resumeResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $resumePayload['error']['code']);
         self::assertSame('Session not found.', $resumePayload['error']['message']);
     }
 
@@ -287,8 +287,8 @@ final class ExecKernelHandlerIntegrationTest extends TestCase
         $nextResponse = $app->handle($nextRequest);
         $nextPayload = json_decode((string) $nextResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $nextResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $nextPayload['error']['code']);
+        self::assertSame(404, $nextResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $nextPayload['error']['code']);
         self::assertSame('Session not found.', $nextPayload['error']['message']);
     }
 

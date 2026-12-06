@@ -29,7 +29,7 @@ for raw in ['{"flow":"wire-audit","fl\\u006fw":"wire-audit"}','{"flow":"wire-aud
     except urllib.error.HTTPError as e:
         assert e.code==400
         body=json.load(e)
-        assert body['error']['code']=='EK-INPUT-400'
+        assert body['error']['code']==('EK-SEC-CTX-001' if '_integrity' in raw else 'EK-INPUT-400')
         assert body['error']['details']['trace_id']==e.headers['X-Trace-Id']=='raw-b-audit'
         assert 'fixture-private' not in str(body)
 print('Raw HTTP: duplicate/escaped fields, overflow, nonfinite, null language and reserved context rejected — OK')

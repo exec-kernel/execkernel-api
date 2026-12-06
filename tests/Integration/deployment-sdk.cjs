@@ -10,6 +10,6 @@ assert.equal(r.context.v,1.5);await r.selectEdge(10);
 assert.equal(r.currentPayload.nodeId,2);assert.equal(r.context.v,1.5);
 assert.equal((await client.status(s.sessionId)).nodeStatus,'terminal');
 assert.equal(await client.destroy(s.sessionId),true);
-await assert.rejects(()=>client.restoreSession(s.sessionId),e=>e instanceof ExecKernelError&&e.ekCode==='EK-INPUT-400'&&e.context.http===400&&!!e.context.trace_id);
+await assert.rejects(()=>client.restoreSession(s.sessionId),e=>e instanceof ExecKernelError&&e.ekCode==='EK-SESSION-001'&&e.context.http===404&&!!e.context.trace_id);
 console.log('JS SDK through real ingress/auth/FPM: PASS');
 })().catch(e=>{console.error(e);process.exitCode=1;});

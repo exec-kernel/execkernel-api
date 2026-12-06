@@ -205,7 +205,7 @@ La sesión utilizada para esta comprobación debe haberse guardado antes de inic
 | --- | --- |
 | El contenedor de la API no arranca o `/healthz` devuelve `503`. | Lectura del token, permisos del directorio de base de datos, registro de migraciones y validación del catálogo; consulta `restorecompose logs --tail 50 api web`. |
 | La comprobación de integridad informa de un error. | Conserva el snapshot fallido para diagnosticarlo y prueba otra copia validada. Un puerto disponible no repara una base de datos corrupta. |
-| `/healthz` responde `200`, pero la sesión conocida devuelve `400 / EK-INPUT-400` con `Session not found.` | Confirma el identificador y la fecha de la copia; después comprueba si la sesión se eliminó o caducó. |
+| `/healthz` responde `200`, pero la sesión conocida devuelve `404 / EK-SESSION-001` con `Session not found.` | Confirma el identificador y la fecha de la copia; después comprueba si la sesión se eliminó o caducó. |
 | Una ejecución guardada no puede cargar su grafo. | Comprueba que el catálogo restaurado contenga la identidad y la definición de grafo compatibles utilizadas por esa ejecución. |
 | La posición restaurada es anterior a la esperada. | Compara la confirmación de la operación esperada con el momento de captura del snapshot; las escrituras posteriores no están incluidas. |
 

@@ -52,14 +52,14 @@ final class ExecKernelApiContractTest extends TestCase
         $response = $this->app->handle($this->jsonRequest('POST', '/execkernel/graph/inspect', ['flow' => 'unknown-flow']));
         self::assertSame(404, $response->getStatusCode());
         $body = $this->decodeResponse($response);
-        self::assertSame('EK-FLOW-404', $body['error']['code']);
+        self::assertSame('EK-API-004', $body['error']['code']);
         $this->assertErrorTraceIdPresent($body['error'], $response);
     }
 
     public function testStartUnknownArrayGraphUsesNotFoundContract(): void
     {
         $response = $this->app->handle($this->jsonRequest('POST', '/execkernel/session/start', ['flow' => 'unknown-flow']));
-        $this->assertErrorResponse($response, 'EK-FLOW-404', 'Flow not found.', 404);
+        $this->assertErrorResponse($response, 'EK-API-004', 'Flow not found.', 404);
     }
 
     public function testStatusReflectsPersistedNodeWithoutChangingSession(): void
@@ -88,13 +88,13 @@ final class ExecKernelApiContractTest extends TestCase
         self::assertSame($nextBody['state'], $resume['state']);
         self::assertSame($nextBody['payload'], $resume['payload']);
         $this->app->handle((new ServerRequestFactory())->createServerRequest('DELETE', '/execkernel/session/' . $sessionId));
-        $this->assertErrorResponse($this->app->handle($statusRequest), 'EK-INPUT-400', 'Session not found.', 400);
+        $this->assertErrorResponse($this->app->handle($statusRequest), 'EK-SESSION-001', 'Session not found.', 404);
     }
 
     public function testStatusRejectsUnknownSession(): void
     {
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/execkernel/sessions/missing-session/status');
-        $this->assertErrorResponse($this->app->handle($request), 'EK-INPUT-400', 'Session not found.', 400);
+        $this->assertErrorResponse($this->app->handle($request), 'EK-SESSION-001', 'Session not found.', 404);
     }
 
     public function testStartResponseMatchesDocumentationExample(): void
@@ -387,7 +387,7 @@ final class ExecKernelApiContractTest extends TestCase
         self::assertSame($traceId, $resumeResponse->getHeaderLine('X-Trace-Id'));
     }
 
-    public function testUnknownRouteReturnsFeFlow404(): void
+    public function testUnknownRouteReturnsHttp404(): void
     {
         $request = (new ServerRequestFactory())->createServerRequest('GET', '/unknown');
 
@@ -395,7 +395,7 @@ final class ExecKernelApiContractTest extends TestCase
         $payload = $this->decodeResponse($response);
 
         self::assertSame(404, $response->getStatusCode());
-        self::assertSame('EK-FLOW-404', $payload['error']['code']);
+        self::assertSame('EK-HTTP-404', $payload['error']['code']);
         self::assertSame('Not Found', $payload['error']['message']);
         $this->assertErrorTraceIdPresent($payload['error'], $response);
     }
@@ -411,7 +411,7 @@ final class ExecKernelApiContractTest extends TestCase
         $payload = $this->decodeResponse($response);
 
         self::assertSame(404, $response->getStatusCode());
-        self::assertSame('EK-FLOW-404', $payload['error']['code']);
+        self::assertSame('EK-HTTP-404', $payload['error']['code']);
         self::assertSame($traceId, $payload['error']['details']['trace_id']);
         self::assertSame($traceId, $response->getHeaderLine('X-Trace-Id'));
     }
@@ -445,7 +445,7 @@ final class ExecKernelApiContractTest extends TestCase
     /**
      * Public error contract.
      */
-    public function testStartUnknownFlowReturnsFeFlow404(): void
+    public function testStartUnknownFlowReturnsDomain404(): void
     {
         $loader = new class() implements GraphLoaderInterface {
             public function load(string|int $graphCode): \ExecKernel\Domain\Graph\Graph
@@ -461,7 +461,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-FLOW-404', 'Flow not found.', 404);
+        $this->assertErrorResponse($response, 'EK-API-004', 'Flow not found.', 404);
     }
 
     /**
@@ -609,7 +609,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $this->app->handle($request);
-        $this->assertErrorResponse($response, 'EK-INPUT-400', 'Session not found.', 400);
+        $this->assertErrorResponse($response, 'EK-SESSION-001', 'Session not found.', 404);
     }
 
     public function testNextMissingSessionReusesIncomingTraceId(): void
@@ -623,8 +623,8 @@ final class ExecKernelApiContractTest extends TestCase
         $response = $this->app->handle($request);
         $payload = $this->decodeResponse($response);
 
-        self::assertSame(400, $response->getStatusCode());
-        self::assertSame('EK-INPUT-400', $payload['error']['code']);
+        self::assertSame(404, $response->getStatusCode());
+        self::assertSame('EK-SESSION-001', $payload['error']['code']);
         self::assertSame($traceId, $payload['error']['details']['trace_id']);
         self::assertSame($traceId, $response->getHeaderLine('X-Trace-Id'));
     }
@@ -640,10 +640,10 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Edge not found.', 400);
+        $this->assertErrorResponse($response, 'EK-SEC-NAV-001', 'Edge not found.', 400);
     }
 
-    public function testNextEdgeNotAllowedFromNodeReturnsEdge404(): void
+    public function testNextEdgeNotAllowedFromNodeReturnsNavigationError(): void
     {
         $app = $this->createAppWithFixture('edge_error_graph.php');
         $sessionId = $this->startEdgeErrorFlowSession($app);
@@ -654,10 +654,10 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Invalid edge for the current node.', 400);
+        $this->assertErrorResponse($response, 'EK-SEC-NAV-001', 'Invalid edge for the current node.', 400);
     }
 
-    public function testNextEdgeInvalidForCurrentNodeReturnsEdge404(): void
+    public function testNextEdgeInvalidForCurrentNodeReturnsNavigationError(): void
     {
         $app = $this->createAppWithFixture('edge_error_graph.php');
         $sessionId = $this->startEdgeErrorFlowSession($app);
@@ -668,7 +668,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-EDGE-404', 'Invalid edge for the current node.', 400);
+        $this->assertErrorResponse($response, 'EK-SEC-NAV-001', 'Invalid edge for the current node.', 400);
     }
 
     public function testNextEdgeReuseReturnsCycleError(): void
@@ -706,7 +706,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $fourthResponse = $app->handle($fourthRequest);
-        $this->assertErrorResponse($fourthResponse, 'EK-CYCLE-001', 'Edge repeated in the session.', 409);
+        $this->assertErrorResponse($fourthResponse, 'EK-SEC-CYC-001', 'Edge repeated in the session.', 409);
     }
 
     public function testNextEdgeRuleBlockedReturnsForbiddenError(): void
@@ -721,7 +721,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-RULE-403', 'Edge blocked by security conditions.', 403);
+        $this->assertErrorResponse($response, 'EK-SEC-NAV-002', 'Edge blocked by security conditions.', 403);
     }
 
     public function testStartSerializationErrorReturnsEngine500(): void
@@ -757,7 +757,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $this->app->handle($request);
-        $this->assertErrorResponse($response, 'EK-INPUT-400', 'Session not found.', 400);
+        $this->assertErrorResponse($response, 'EK-SESSION-001', 'Session not found.', 404);
     }
 
     public function testResumeMissingSessionReusesIncomingTraceId(): void
@@ -770,8 +770,8 @@ final class ExecKernelApiContractTest extends TestCase
         $response = $this->app->handle($request);
         $payload = $this->decodeResponse($response);
 
-        self::assertSame(400, $response->getStatusCode());
-        self::assertSame('EK-INPUT-400', $payload['error']['code']);
+        self::assertSame(404, $response->getStatusCode());
+        self::assertSame('EK-SESSION-001', $payload['error']['code']);
         self::assertSame($traceId, $payload['error']['details']['trace_id']);
         self::assertSame($traceId, $response->getHeaderLine('X-Trace-Id'));
     }
@@ -779,7 +779,7 @@ final class ExecKernelApiContractTest extends TestCase
     /**
      * Public error contract.
      */
-    public function testResumeUnknownNodeReturnsFeNode404(): void
+    public function testResumeUnknownNodeReturnsSelection404(): void
     {
         $graphPayload = require __DIR__ . '/Fixtures/demo_graph.php';
         $loader = new ArrayGraphLoader($graphPayload);
@@ -805,7 +805,7 @@ final class ExecKernelApiContractTest extends TestCase
         ]);
 
         $response = $app->handle($request);
-        $this->assertErrorResponse($response, 'EK-NODE-404', 'Target node does not match.', 404);
+        $this->assertErrorResponse($response, 'EK-SELECT-002', 'Target node does not match.', 404);
     }
 
     public function testDeleteValidationError(): void
@@ -836,7 +836,7 @@ final class ExecKernelApiContractTest extends TestCase
         self::assertSame($traceId, $response->getHeaderLine('X-Trace-Id'));
     }
 
-    public function testDeleteEmptyPathReturnsFeFlow404(): void
+    public function testDeleteEmptyPathReturnsHttp404(): void
     {
         $request = (new ServerRequestFactory())->createServerRequest(
             'DELETE',
@@ -844,10 +844,10 @@ final class ExecKernelApiContractTest extends TestCase
         );
 
         $response = $this->app->handle($request);
-        $this->assertErrorResponse($response, 'EK-FLOW-404', 'Not Found', 404);
+        $this->assertErrorResponse($response, 'EK-HTTP-404', 'Not Found', 404);
     }
 
-    public function testDeleteEmptyPathReturnsFeFlow404WithHttp(): void
+    public function testDeleteEmptyPathReturnsHttp404WithHttp(): void
     {
         $request = (new ServerRequestFactory())->createServerRequest(
             'DELETE',
@@ -858,12 +858,12 @@ final class ExecKernelApiContractTest extends TestCase
         $payload = $this->decodeResponse($response);
 
         self::assertSame(404, $response->getStatusCode());
-        self::assertSame('EK-FLOW-404', $payload['error']['code']);
+        self::assertSame('EK-HTTP-404', $payload['error']['code']);
         self::assertSame('Not Found', $payload['error']['message']);
         self::assertSame(404, $payload['error']['details']['http']);
     }
 
-    public function testDeleteEmptyPathReturnsFeFlow404WithTraceId(): void
+    public function testDeleteEmptyPathReturnsHttp404WithTraceId(): void
     {
         $request = (new ServerRequestFactory())->createServerRequest(
             'DELETE',
@@ -874,7 +874,7 @@ final class ExecKernelApiContractTest extends TestCase
         $payload = $this->decodeResponse($response);
 
         self::assertSame(404, $response->getStatusCode());
-        self::assertSame('EK-FLOW-404', $payload['error']['code']);
+        self::assertSame('EK-HTTP-404', $payload['error']['code']);
         self::assertSame('Not Found', $payload['error']['message']);
         $this->assertErrorTraceIdPresent($payload['error'], $response);
     }
@@ -905,7 +905,7 @@ final class ExecKernelApiContractTest extends TestCase
             'session_id' => $sessionId,
         ]);
         $resumeResponse = $this->app->handle($resumeRequest);
-        $this->assertErrorResponse($resumeResponse, 'EK-INPUT-400', 'Session not found.', 400);
+        $this->assertErrorResponse($resumeResponse, 'EK-SESSION-001', 'Session not found.', 404);
     }
 
     public function testDeleteReusesIncomingTraceId(): void

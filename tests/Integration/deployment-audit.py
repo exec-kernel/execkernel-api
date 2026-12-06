@@ -49,7 +49,7 @@ if mode=='seed':
     assert_metrics_hidden()
     for path in ['/deploy/runtime.php','/vendor/autoload.php','/composer.lock','/.env','/database/migrations/001_create_execkernel_sessions.sql']:
         call('GET',path,expected=404)
-    assert call('POST','/execkernel/graph/inspect',{'flow':'unknown-fixture'},expected=404)[1]['error']['code']=='EK-FLOW-404'
+    assert call('POST','/execkernel/graph/inspect',{'flow':'unknown-fixture'},expected=404)[1]['error']['code']=='EK-API-004'
     for trace in ['invalid trace', 'a'*129, 'one,two']:
         _,b=call('POST','/execkernel/graph/inspect',{'flow':'demo-flow'},extra={'X-Trace-Id':trace})
         assert len(b['trace_id'])==32 and b['trace_id']!=trace
@@ -87,7 +87,7 @@ elif mode=='recover':
     assert r['state']['current_node']==2 and type(r['state']['context']['v']) is float
     assert call('GET','/execkernel/sessions/'+sid+'/status')[1]['node_status']=='terminal'
     for _ in range(2): assert call('DELETE','/execkernel/session/'+sid)[1]['deleted'] is True
-    assert call('POST','/execkernel/session/resume',{'session_id':sid},expected=400)[1]['error']['code']=='EK-INPUT-400'
+    assert call('POST','/execkernel/session/resume',{'session_id':sid},expected=404)[1]['error']['code']=='EK-SESSION-001'
     print('Restart: exact typed state recovered, transition/status/idempotent delete PASS')
 elif mode=='unavailable':
     s,b=call('GET','/healthz',auth=False,expected=503)

@@ -238,7 +238,7 @@ final class BootstrapTest extends TestCase
         self::assertSame(404, $response->getStatusCode());
         $payload = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame('EK-FLOW-404', $payload['error']['code']);
+        self::assertSame('EK-HTTP-404', $payload['error']['code']);
         self::assertArrayHasKey('details', $payload['error']);
         self::assertArrayHasKey('trace_id', $payload['error']['details']);
         self::assertSame($payload['error']['details']['trace_id'], $response->getHeaderLine('X-Trace-Id'));

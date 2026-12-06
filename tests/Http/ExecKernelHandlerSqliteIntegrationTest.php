@@ -116,7 +116,7 @@ final class ExecKernelHandlerSqliteIntegrationTest extends TestCase
         self::assertSame($sessionId, $secondPayload['session_id']);
     }
 
-    public function testNonExistentSessionIdReturnsMappedInputErrorOnResumeAndNext(): void
+    public function testNonExistentSessionIdReturnsDomain404OnResumeAndNext(): void
     {
         $resumeRequest = $this->jsonRequest('POST', '/execkernel/session/resume', [
             'session_id' => 'missing-session-id',
@@ -124,8 +124,8 @@ final class ExecKernelHandlerSqliteIntegrationTest extends TestCase
         $resumeResponse = $this->app->handle($resumeRequest);
         $resumePayload = json_decode((string) $resumeResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $resumeResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $resumePayload['error']['code']);
+        self::assertSame(404, $resumeResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $resumePayload['error']['code']);
         self::assertSame('Session not found.', $resumePayload['error']['message']);
 
         $nextRequest = $this->jsonRequest('POST', '/execkernel/session/next', [
@@ -135,8 +135,8 @@ final class ExecKernelHandlerSqliteIntegrationTest extends TestCase
         $nextResponse = $this->app->handle($nextRequest);
         $nextPayload = json_decode((string) $nextResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $nextResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $nextPayload['error']['code']);
+        self::assertSame(404, $nextResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $nextPayload['error']['code']);
         self::assertSame('Session not found.', $nextPayload['error']['message']);
     }
 
@@ -206,8 +206,8 @@ final class ExecKernelHandlerSqliteIntegrationTest extends TestCase
         $resumeResponse = $app->handle($resumeRequest);
         $resumePayload = json_decode((string) $resumeResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $resumeResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $resumePayload['error']['code']);
+        self::assertSame(404, $resumeResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $resumePayload['error']['code']);
         self::assertSame('Session not found.', $resumePayload['error']['message']);
     }
 
@@ -236,8 +236,8 @@ final class ExecKernelHandlerSqliteIntegrationTest extends TestCase
         $nextResponse = $app->handle($nextRequest);
         $nextPayload = json_decode((string) $nextResponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame(400, $nextResponse->getStatusCode());
-        self::assertSame('EK-INPUT-400', $nextPayload['error']['code']);
+        self::assertSame(404, $nextResponse->getStatusCode());
+        self::assertSame('EK-SESSION-001', $nextPayload['error']['code']);
         self::assertSame('Session not found.', $nextPayload['error']['message']);
     }
 

@@ -25,8 +25,8 @@ verify($client->status($session->sessionId)->nodeStatus === 'terminal', 'termina
 verify($client->resume($session->sessionId)->nodeId === 2, 'resume across HTTP requests');
 verify($client->destroy($session->sessionId), 'destroy');
 foreach ([
-    ['EK-INPUT-400', 400, fn () => $client->status($session->sessionId)],
-    ['EK-FLOW-404', 404, fn () => $client->inspect('missing-flow')],
+    ['EK-SESSION-001', 404, fn () => $client->status($session->sessionId)],
+    ['EK-API-004', 404, fn () => $client->inspect('missing-flow')],
 ] as [$code, $http, $operation]) {
     try {
         $operation();
@@ -37,4 +37,4 @@ foreach ([
         verify(!empty($error->details()['trace_id']), 'trace ID');
     }
 }
-echo "PHP SDK: inspect, start, next, active/terminal status, resume, delete, 400/404 with trace — OK\n";
+echo "PHP SDK: inspect, start, next, active/terminal status, resume, delete, 404 domain errors with trace — OK\n";

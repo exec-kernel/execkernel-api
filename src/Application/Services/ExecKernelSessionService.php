@@ -24,7 +24,7 @@ use ExecKernelApi\Application\Dto\NextRequest;
 use ExecKernelApi\Application\Dto\ResumeRequest;
 use ExecKernelApi\Application\Dto\SessionResponse;
 use ExecKernelApi\Application\Dto\StartRequest;
-use ExecKernelApi\Application\Exceptions\SessionNotFoundException;
+use ExecKernel\Exception\SessionNotFoundException;
 use ExecKernelApi\Application\Session\SessionSnapshot;
 
 final class ExecKernelSessionService
@@ -72,7 +72,7 @@ final class ExecKernelSessionService
         $snapshot = $this->loadSnapshot($request->sessionId);
 
         if ($snapshot === null) {
-            throw new SessionNotFoundException();
+            throw new SessionNotFoundException($request->sessionId);
         }
 
         $state = $snapshot->state;
@@ -101,7 +101,7 @@ final class ExecKernelSessionService
         $snapshot = $this->loadSnapshot($request->sessionId);
 
         if ($snapshot === null) {
-            throw new SessionNotFoundException();
+            throw new SessionNotFoundException($request->sessionId);
         }
 
         $state = $snapshot->state;
@@ -133,7 +133,7 @@ final class ExecKernelSessionService
     {
         $snapshot = $this->loadSnapshot($sessionId);
         if ($snapshot === null) {
-            throw new SessionNotFoundException();
+            throw new SessionNotFoundException($sessionId);
         }
 
         $state = $snapshot->state;

@@ -205,7 +205,7 @@ The session used for this check must have been saved before the backup started a
 | --- | --- |
 | API container will not start, or `/healthz` returns `503`. | Token readability, database directory permissions, migration ledger and catalogue validation; inspect `restorecompose logs --tail 50 api web`. |
 | Integrity check reports an error. | Preserve the failed snapshot for diagnosis and test another validated backup. A healthy port does not repair database corruption. |
-| `/healthz` is `200`, but the known session returns `400 / EK-INPUT-400` with `Session not found.` | Confirm the identifier and snapshot date, then check whether the session was deleted or expired. |
+| `/healthz` is `200`, but the known session returns `404 / EK-SESSION-001` with `Session not found.` | Confirm the identifier and snapshot date, then check whether the session was deleted or expired. |
 | A saved execution cannot load its graph. | Check that the restored catalogue contains the compatible graph identity and definition used by that execution. |
 | Restored position is older than expected. | Compare the expected operation's confirmation with the snapshot's capture point; later writes are not included. |
 
