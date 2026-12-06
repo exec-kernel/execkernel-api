@@ -76,6 +76,8 @@ The health response contains `"status": "ok"` and a request trace identifier. Co
 
 If startup fails, inspect the API log with `docker compose -p execkernel-tutorial -f compose.yaml -f deploy/compose.graphs.yaml logs api`. An unreadable token or graph file prevents startup. If port `4320` is already in use, export another `EXECKERNEL_PORT` before starting Compose and use that port in `EXECKERNEL_BASE_URL`.
 
+The optional browser UI is disabled by default; the HTTP API and health endpoint do not depend on it. If you want to explore the graph in a browser, see the [browser demo option in Docker deployment](https://docs.execkernel.org/production/docker-deployment/#optional-browser-demo). Do not use the source checkout's in-memory PHP demo as a substitute for this persistent deployment.
+
 ## Start a session and read the available choices
 
 A session is one execution of a graph. Start one for `delivery-options`, requesting English text and supplying the fact that home delivery is available:

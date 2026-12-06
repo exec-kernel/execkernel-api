@@ -12,6 +12,8 @@ test "$EXECKERNEL_WEB_IMAGE" != execkernel-web:local
 export EXECKERNEL_BIND=127.0.0.1
 export EXECKERNEL_PORT="$(python3 -c 'import socket; s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')"
 export EXECKERNEL_SESSION_TTL_SECONDS=86400
+# Exercise the Compose default before toggling the browser UI.
+unset EXECKERNEL_DEMO_UI
 export EXECKERNEL_API_TOKEN_FILE="$root/api-token"
 export EXECKERNEL_COMPOSER_AUTH_FILE="$root/composer-auth.json"
 python3 - "$EXECKERNEL_API_TOKEN_FILE" <<'PY'
@@ -40,6 +42,28 @@ docker network inspect --format '{{.Internal}}' "${project}_backend" | grep -qx 
 expected_ref="$(python3 -c 'import json;print(next(p for p in json.load(open("composer.lock"))["packages"] if p["name"]=="execkernel/execkernel")["source"]["reference"])')"
 compose exec -T api php -r 'require "/app/vendor/autoload.php";if(Composer\InstalledVersions::getReference("execkernel/execkernel")!==$argv[1]||class_exists("PHPUnit\\Framework\\TestCase"))exit(1);echo "Exact locked production engine, no PHPUnit PASS\n";' "$expected_ref"
 python3 tests/Integration/deployment-audit.py "$url" "$root" seed
+# Toggle only the web service. Neither the API container nor its SQLite
+# session is replaced, and neither mode grants access without the token.
+compose logs --no-color --no-log-prefix web > "$root/logs-web-before-demo"
+export EXECKERNEL_DEMO_UI=1
+compose up -d --no-build --no-deps --wait --wait-timeout 60 web
+test "$(compose ps -q api)" = "$api_id"
+python3 tests/Integration/deployment-audit.py "$url" "$root" demo-on
+compose logs --no-color --no-log-prefix web > "$root/logs-web-demo-enabled"
+export EXECKERNEL_DEMO_UI=0
+compose up -d --no-build --no-deps --wait --wait-timeout 60 web
+test "$(compose ps -q api)" = "$api_id"
+python3 tests/Integration/deployment-audit.py "$url" "$root" demo-off
+# Invalid mode must fail closed, not silently enable demo routes.
+for value in invalid true ''; do
+    if compose run --rm --no-deps -e "EXECKERNEL_DEMO_UI=$value" web true > "$root/invalid-demo.log" 2>&1; then
+        echo "Invalid demo mode unexpectedly accepted" >&2
+        exit 1
+    fi
+    grep -Fq 'EXECKERNEL_DEMO_UI must be 0 or 1.' "$root/invalid-demo.log"
+done
+echo "Invalid demo modes rejected at startup PASS"
+
 # Use the existing deployment smoke, paced below the configured ingress budget.
 python3 deploy/smoke.py --url "$url" --token-file "$EXECKERNEL_API_TOKEN_FILE"
 python3 examples/http-quickstart.py --url "$url" --token-file "$EXECKERNEL_API_TOKEN_FILE"
@@ -84,7 +108,10 @@ compose logs --no-color --no-log-prefix > "$root/logs-after-restart"
 python3 - "$root" <<'PY'
 import json,sys
 from pathlib import Path
-d=Path(sys.argv[1]);text=(d/'logs-before-restart').read_text()+(d/'logs-after-restart').read_text()
+d=Path(sys.argv[1])
+text='\n'.join((d/name).read_text() for name in [
+    'logs-web-before-demo','logs-web-demo-enabled','logs-before-restart','logs-after-restart'
+])
 for value in [(d/'api-token').read_text().strip(),json.loads((d/'state.json').read_text())['id'],'fixture-private-context']:
     assert value not in text, 'Sensitive fixture value in routine logs'
 # PHP JSON encoding can escape slashes; examine structured entries, not raw substrings.

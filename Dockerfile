@@ -48,8 +48,11 @@ CMD ["php-fpm", "-F"]
 FROM nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de AS web
 COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY deploy/nginx/security-headers.conf /etc/nginx/execkernel-security-headers.conf
+COPY deploy/nginx/demo-enabled.conf /etc/nginx/execkernel-demo-enabled.conf
+COPY --chmod=0755 deploy/nginx/start.sh /usr/local/bin/execkernel-web-start
 COPY deploy/demo/ /usr/share/nginx/html/
 COPY LICENSE /usr/share/licenses/execkernel-api/LICENSE
 USER nginx
 EXPOSE 8080
-ENTRYPOINT ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["/usr/local/bin/execkernel-web-start"]
+CMD ["nginx", "-g", "daemon off;"]

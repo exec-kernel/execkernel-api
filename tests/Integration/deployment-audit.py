@@ -37,7 +37,8 @@ def call(method,path,data=None,*,auth=True,expected=200,paced=True,extra=None,ra
         return r.status,None
 if mode=='seed':
     assert call('GET','/healthz',auth=False)[1]['status']=='ok'
-    for path in ['/','/demo.js','/demo.css']:call('GET',path,auth=False)
+    for path in ['/','/demo.js','/demo.css','/index.html']:
+        call('GET',path,auth=False,expected=404)
     assert call('POST','/execkernel/session/start',{'flow':'demo-flow'},auth=False,expected=401)[1]['error']['code']=='EK-API-003'
     assert call('POST','/execkernel/session/start',{'flow':'demo-flow'},expected=401,extra={'Authorization':'Bearer synthetic-wrong'})[1]['error']['code']=='EK-API-003'
     for path in ['/internal/metrics','/deploy/runtime.php','/vendor/autoload.php','/composer.lock','/.env','/database/migrations/001_create_execkernel_sessions.sql']:
@@ -58,6 +59,18 @@ if mode=='seed':
     assert type(b['state']['context']['v']) is float
     (root/'state.json').write_text(json.dumps({'id':b['session_id'],'state':b['state']}))
     print('Ingress: auth/hidden files/security headers/trace validation/413 and typed start PASS')
+elif mode in ('demo-on','demo-off'):
+    expected=200 if mode=='demo-on' else 404
+    assert call('GET','/healthz',auth=False)[1]['status']=='ok'
+    for path in ['/','/demo.js','/demo.css']:
+        call('GET',path,auth=False,expected=expected)
+    for path in ['/index.html','/internal/metrics','/deploy/runtime.php','/public/index.php','/src/Http/app_demo.php']:
+        call('GET',path,auth=False,expected=404)
+    assert call('POST','/execkernel/session/start',{'flow':'demo-flow'},auth=False,expected=401)[1]['error']['code']=='EK-API-003'
+    saved=json.loads((root/'state.json').read_text())
+    _,body=call('POST','/execkernel/session/resume',{'session_id':saved['id']})
+    assert body['state']==saved['state'] and type(body['state']['context']['v']) is float
+    print('Browser demo '+mode+': routes, authorization, health and unchanged persisted session PASS')
 elif mode=='recover':
     assert call('GET','/healthz',auth=False)[1]['status']=='ok'
     saved=json.loads((root/'state.json').read_text())

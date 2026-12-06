@@ -37,6 +37,8 @@ services:
     networks:
       - backend
   web:
+    environment:
+      EXECKERNEL_DEMO_UI: ${EXECKERNEL_DEMO_UI-0}
     ports:
       - "${EXECKERNEL_BIND:-127.0.0.1}:${EXECKERNEL_PORT:-4320}:8080"
 networks:
@@ -99,6 +101,7 @@ settings = {
     "EXECKERNEL_BIND": "127.0.0.1",
     "EXECKERNEL_PORT": "4321",
     "EXECKERNEL_SESSION_TTL_SECONDS": "86400",
+    "EXECKERNEL_DEMO_UI": "0",
     "EXECKERNEL_API_IMAGE": image_id("execkernel-api:production-check"),
     "EXECKERNEL_WEB_IMAGE": image_id("execkernel-web:production-check"),
     "EXECKERNEL_API_TOKEN_FILE": str(ops / "api-token"),
@@ -115,7 +118,7 @@ The exclusive `open("x")` stops the command from replacing an existing token. Us
 Define a short command for this particular project. Clear exported values for these keys first because shell variables take precedence over a Compose environment file:
 
 ```bash
-unset EXECKERNEL_BIND EXECKERNEL_PORT EXECKERNEL_SESSION_TTL_SECONDS
+unset EXECKERNEL_BIND EXECKERNEL_PORT EXECKERNEL_SESSION_TTL_SECONDS EXECKERNEL_DEMO_UI
 unset EXECKERNEL_API_IMAGE EXECKERNEL_WEB_IMAGE EXECKERNEL_API_TOKEN_FILE
 
 ekcompose() {
@@ -131,6 +134,24 @@ curl --fail --silent --show-error "$EXECKERNEL_BASE_URL/healthz"
 Startup validates the token and every catalogue entry, applies ordered database migrations and verifies their recorded checksums. A successful health response contains `"status":"ok"` and a request trace. The API container's own Docker health check only tests the FPM port; the web health check requests `/healthz` through Nginx and PHP, including the runtime's database and catalogue checks.
 
 If startup fails, use `ekcompose logs --tail 50 api web` and `ekcompose ps`. Check the token's readability, catalogue validity, volume permissions and free host port. The runtime keeps configuration details and stack traces out of its HTTP bootstrap error; the log identifies the failure class. [SQLite backup, recovery and health checks](https://docs.execkernel.org/production/sqlite-backup-recovery-health/) explains the checks' limits.
+
+## Optional browser demo
+
+By default, the web service exposes the API and health endpoint, but not the browser demo. The routes `/`, `/demo.js` and `/demo.css` return 404. Set `EXECKERNEL_DEMO_UI=1` in the Compose environment to enable them, and recreate only the web service:
+
+```bash
+EXECKERNEL_DEMO_UI=1 ekcompose up -d --no-deps --no-build --pull never --wait web
+```
+
+Open the service root on the private network or loopback address. Enter the deployment token to inspect a graph or execute a session. The UI uses the same protected API and SQLite volume; enabling it never switches to an in-memory implementation. Only `0` and `1` are accepted; invalid values prevent web startup.
+
+To disable the UI again:
+
+```bash
+EXECKERNEL_DEMO_UI=0 ekcompose up -d --no-deps --no-build --pull never --wait web
+```
+
+The example entry point `public/index.php` in the source checkout is separate. It requires `EXECKERNEL_DEMO_BOOTSTRAP=1`, uses an in-memory store without deployment token protection, and must only be used for local experiments. It is not served by the Docker deployment. With a normal per-request PHP bootstrap, newly created sessions do not survive subsequent requests.
 
 ## Save a known session before restarting
 

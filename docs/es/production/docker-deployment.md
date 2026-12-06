@@ -37,6 +37,8 @@ services:
     networks:
       - backend
   web:
+    environment:
+      EXECKERNEL_DEMO_UI: ${EXECKERNEL_DEMO_UI-0}
     ports:
       - "${EXECKERNEL_BIND:-127.0.0.1}:${EXECKERNEL_PORT:-4320}:8080"
 networks:
@@ -99,6 +101,7 @@ settings = {
     "EXECKERNEL_BIND": "127.0.0.1",
     "EXECKERNEL_PORT": "4321",
     "EXECKERNEL_SESSION_TTL_SECONDS": "86400",
+    "EXECKERNEL_DEMO_UI": "0",
     "EXECKERNEL_API_IMAGE": image_id("execkernel-api:production-check"),
     "EXECKERNEL_WEB_IMAGE": image_id("execkernel-web:production-check"),
     "EXECKERNEL_API_TOKEN_FILE": str(ops / "api-token"),
@@ -115,7 +118,7 @@ La apertura exclusiva `open("x")` impide sustituir un token que ya exista. Si re
 Define un comando breve para este proyecto concreto. Primero elimina los valores exportados de estas claves, porque las variables de la shell tienen prioridad sobre un archivo de entorno de Compose:
 
 ```bash
-unset EXECKERNEL_BIND EXECKERNEL_PORT EXECKERNEL_SESSION_TTL_SECONDS
+unset EXECKERNEL_BIND EXECKERNEL_PORT EXECKERNEL_SESSION_TTL_SECONDS EXECKERNEL_DEMO_UI
 unset EXECKERNEL_API_IMAGE EXECKERNEL_WEB_IMAGE EXECKERNEL_API_TOKEN_FILE
 
 ekcompose() {
@@ -131,6 +134,24 @@ curl --fail --silent --show-error "$EXECKERNEL_BASE_URL/healthz"
 El arranque valida el token y todas las entradas del catálogo, aplica las migraciones ordenadas de la base de datos y comprueba sus sumas de verificación registradas. Una respuesta de estado correcta contiene `"status":"ok"` y una traza de la petición. El health check de Docker del contenedor de la API sólo comprueba el puerto de FPM; el de web solicita `/healthz` a través de Nginx y PHP, incluidas las comprobaciones de base de datos y catálogo del runtime.
 
 Si falla el arranque, utiliza `ekcompose logs --tail 50 api web` y `ekcompose ps`. Comprueba que se pueda leer el token, que el catálogo sea válido, los permisos del volumen y que el puerto del host esté libre. El runtime no expone la configuración ni las trazas de pila en su error HTTP de arranque; el registro identifica la clase del fallo. [SQLite: copias de seguridad, recuperación y comprobaciones de estado](https://docs.execkernel.org/es/production/sqlite-backup-recovery-health/) explica el alcance de esas comprobaciones.
+
+## Demo web opcional
+
+Por defecto, el servicio web expone la API y el endpoint de salud, pero no la demo en el navegador. Las rutas `/`, `/demo.js` y `/demo.css` devuelven 404. Establece `EXECKERNEL_DEMO_UI=1` en el entorno de Compose para habilitarlas y recrea únicamente el servicio web:
+
+```bash
+EXECKERNEL_DEMO_UI=1 ekcompose up -d --no-deps --no-build --pull never --wait web
+```
+
+Abre la raíz del servicio en la red privada o la dirección de bucle local. Introduce el token de despliegue para inspeccionar un grafo o ejecutar una sesión. La interfaz utiliza la misma API protegida y el volumen SQLite; habilitarla nunca cambia al runtime en memoria. Solo se admiten `0` y `1`; un valor incorrecto impide el arranque de web.
+
+Para volver a desactivar la interfaz:
+
+```bash
+EXECKERNEL_DEMO_UI=0 ekcompose up -d --no-deps --no-build --pull never --wait web
+```
+
+El punto de entrada de ejemplo `public/index.php` del checkout es independiente. Requiere `EXECKERNEL_DEMO_BOOTSTRAP=1`, utiliza un almacén en memoria sin la protección del token de despliegue y debe utilizarse únicamente en experimentos locales. Docker no lo sirve. Con el bootstrap PHP habitual por petición, las sesiones nuevas no sobreviven a peticiones posteriores.
 
 ## Guarda una sesión conocida antes del reinicio
 

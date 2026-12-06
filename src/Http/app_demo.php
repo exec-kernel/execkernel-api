@@ -10,6 +10,10 @@ use ExecKernel\Infrastructure\Loader\ArrayGraphLoader;
 use ExecKernelApi\Application\Session\SessionSnapshot;
 use ExecKernelApi\Infrastructure\Session\InMemorySessionStore;
 
+if (getenv('EXECKERNEL_DEMO_BOOTSTRAP') !== '1') {
+    throw new RuntimeException('In-memory demo bootstrap is disabled. Set EXECKERNEL_DEMO_BOOTSTRAP=1 to enable it.');
+}
+
 require_once __DIR__ . '/../../vendor/autoload.php';
 require_once __DIR__ . '/bootstrap.php';
 

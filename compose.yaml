@@ -47,6 +47,8 @@ services:
     build:
       context: .
       target: web
+    environment:
+      EXECKERNEL_DEMO_UI: ${EXECKERNEL_DEMO_UI-0}
     depends_on:
       api:
         condition: service_healthy

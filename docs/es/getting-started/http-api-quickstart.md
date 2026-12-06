@@ -76,6 +76,8 @@ La respuesta de salud contiene `"status": "ok"` y un identificador de trazabilid
 
 Si el servicio no arranca, consulta su registro con `docker compose -p execkernel-tutorial -f compose.yaml -f deploy/compose.graphs.yaml logs api`. Un token o un grafo que no se puedan leer impiden el arranque. Si el puerto `4320` ya está ocupado, exporta otro `EXECKERNEL_PORT` antes de arrancar Compose y utiliza ese puerto en `EXECKERNEL_BASE_URL`.
 
+La interfaz web de demostración está desactivada por defecto; la API HTTP y el endpoint de salud no dependen de ella. Si quieres explorar el grafo en el navegador, consulta la [opción de demo web en Despliegue con Docker](https://docs.execkernel.org/es/production/docker-deployment/#demo-web-opcional). No utilices el ejemplo PHP en memoria del checkout como sustituto de este despliegue persistente.
+
 ## Inicia una sesión y consulta las opciones disponibles
 
 Una sesión es una ejecución concreta de un grafo. Inicia una para `delivery-options`, solicitando los textos en español e indicando que hay cobertura para la entrega a domicilio:

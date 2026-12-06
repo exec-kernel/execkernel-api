@@ -14,7 +14,13 @@ final class AppDemoTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->app = require __DIR__ . '/../../src/Http/app_demo.php';
+        $previous = getenv('EXECKERNEL_DEMO_BOOTSTRAP');
+        putenv('EXECKERNEL_DEMO_BOOTSTRAP=1');
+        try {
+            $this->app = require __DIR__ . '/../../src/Http/app_demo.php';
+        } finally {
+            putenv($previous === false ? 'EXECKERNEL_DEMO_BOOTSTRAP' : 'EXECKERNEL_DEMO_BOOTSTRAP=' . $previous);
+        }
     }
 
     /**

@@ -40,6 +40,12 @@ docker compose -p execkernel-quickstart down
 
 El volumen SQLite se conserva. Añade `-v` solo si quieres eliminar los datos de esta demo.
 
+## Demos opcionales
+
+La demo web de Docker está desactivada por defecto. Para habilitarla, configura `EXECKERNEL_DEMO_UI=1` en el servicio web. La interfaz en `/` utiliza la misma API protegida por token y con persistencia SQLite; no cambia el runtime. Vuelve a establecer `0` y recrea el contenedor web para desactivarla.
+
+El archivo `public/index.php` del checkout es un ejemplo independiente en memoria, solo para uso local. Requiere `EXECKERNEL_DEMO_BOOTSTRAP=1` y no es el runtime de Docker. No lo expongas como servicio de producción.
+
 ## Documentación
 
 Sigue el [inicio rápido de la API HTTP](docs/es/getting-started/http-api-quickstart.md) para tu primera integración. Consulta [Despliegue con Docker](docs/es/production/docker-deployment.md) para configurar el servicio y la [referencia de endpoints HTTP](docs/es/reference/http-api-endpoints.md) para conocer los contratos de petición y respuesta.
