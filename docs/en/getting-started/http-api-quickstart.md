@@ -80,7 +80,7 @@ curl --silent --show-error "$EXECKERNEL_BASE_URL/execkernel/session/next" \
   -d "{\"session_id\":\"$SESSION_ID\",\"edge_id\":10}"
 ```
 
-The state moves to node `2` and the payload becomes `terminal`, with the message to show. Had you requested edge `20` from node `1` with delivery unavailable, the candidate API would have rejected the choice with HTTP 403 (response abbreviated):
+The state moves to node `2` and the payload becomes `terminal`, with the message to show. Had you requested edge `20` from node `1` with delivery unavailable, the API would have rejected the choice with HTTP 403 (response abbreviated):
 
 ```json
 {"error":{"code":"EK-SEC-NAV-002","message":"Edge blocked by security conditions."}}
