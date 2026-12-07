@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "ccc4b5317cca19279135fa7ed6470ce9",
+  "content-hash": "fca006875daeb0f7d175af0932941575",
   "packages": [
     {
       "name": "dragonmantank/cron-expression",
@@ -76,12 +76,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/exec-kernel/execkernel.git",
-        "reference": "32cb99f364af0a6c4d99614ba37f6c31967ad42d"
+        "reference": "2f941d69ad4d186fbd308efd20799f1a9fe9ecab"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/exec-kernel/execkernel/zipball/32cb99f364af0a6c4d99614ba37f6c31967ad42d",
-        "reference": "32cb99f364af0a6c4d99614ba37f6c31967ad42d",
+        "url": "https://api.github.com/repos/exec-kernel/execkernel/zipball/2f941d69ad4d186fbd308efd20799f1a9fe9ecab",
+        "reference": "2f941d69ad4d186fbd308efd20799f1a9fe9ecab",
         "shasum": ""
       },
       "require": {
@@ -131,7 +131,7 @@
         "workflow-engine"
       ],
       "support": {
-        "source": "https://github.com/exec-kernel/execkernel/tree/32cb99f364af0a6c4d99614ba37f6c31967ad42d",
+        "source": "https://github.com/exec-kernel/execkernel/tree/2f941d69ad4d186fbd308efd20799f1a9fe9ecab",
         "issues": "https://github.com/exec-kernel/execkernel/issues"
       }
     },
