@@ -109,9 +109,27 @@
       "/.idea/**"
     ]
   },
-  "homepage": "https://github.com/exec-kernel/execkernel-api",
+  "homepage": "https://docs.execkernel.org/getting-started/http-api-quickstart/",
   "support": {
     "issues": "https://github.com/exec-kernel/execkernel-api/issues",
-    "source": "https://github.com/exec-kernel/execkernel-api"
-  }
+    "source": "https://github.com/exec-kernel/execkernel-api",
+    "docs": "https://docs.execkernel.org/getting-started/http-api-quickstart/"
+  },
+  "keywords": [
+    "php",
+    "http-api",
+    "rest-api",
+    "workflow",
+    "workflow-engine",
+    "graph",
+    "sqlite",
+    "docker",
+    "execkernel"
+  ],
+  "authors": [
+    {
+      "name": "Raul Piera",
+      "homepage": "https://rpiera.es"
+    }
+  ]
 }
