@@ -1,15 +1,25 @@
 ---
-title: "HTTP API endpoints and payloads"
+title: "Standalone HTTP API"
 description: "Consult the independent API's six session and graph operations, JSON fields, response envelopes, errors, authentication and effective metrics/health exposure."
 ---
 
-The independent ExecKernel HTTP API loads graphs from its configured loader and manages sessions through its API session store. Your application sends JSON, retains the returned session ID and reads the state and presentation payload in each response. This reference describes the Slim application and the additional behavior of its supplied deployment.
+The standalone Slim service exposes six session and graph operations. This is the contract for applications using the supplied API deployment. For embedded Core adapters, see [Embedded HTTP middleware](https://docs.execkernel.org/reference/core-http-replay-middleware/).
 
-The core package also contains HTTP and replay middleware with different contracts. Those components are documented in [Core HTTP and replay middleware contracts](https://docs.execkernel.org/reference/core-http-replay-middleware/). Their routes are not registered by this API.
+## Which HTTP interface?
+
+| Capability | Standalone HTTP API | Embedded HTTP middleware |
+|---|---|---|
+| Host | Separate Slim service | Core PHP adapter mounted by your application |
+| Session store | API snapshot and store | Core SessionState and store |
+| Start identity and time | Server-generated session ID and time | Optional client-supplied `session_id` and `timestamp` |
+| Language on next | Start language stored by the API | Graph default or first allowed language |
+| Graph inspect and session status | Available | Not available |
+| Access control | Bearer token in the supplied deployment | Host must configure access |
+| Errors | `error.code`, `message`, `details` | `error.ek_code`, severity, context and HTTP metadata |
 
 ## Route index
 
-The six engine-facing routes return HTTP **200** on success, including creation and deletion.
+All six engine-facing routes return HTTP 200 on success.
 
 | Method and path | Consumed input | Success body before trace decoration |
 | --- | --- | --- |
@@ -20,7 +30,7 @@ The six engine-facing routes return HTTP **200** on success, including creation 
 | `POST /execkernel/graph/inspect` | JSON `flow`. | `{nodes, edges, labels}` |
 | `GET /execkernel/sessions/{session_id}/status` | Session ID in the path. | `{session_id, current_node, node_status?}` |
 
-The route registrar adds `GET /internal/metrics` only when an endpoint metrics registry is explicitly supplied. The supplied deployment adds `GET /healthz` and blocks external metrics access. Their exact availability is described below.
+`GET /internal/metrics` is opt-in; the supplied deployment adds `GET /healthz` and blocks metrics access.
 
 There are no graph-upload, replay or `session/navigate` routes in this application. The body field is `flow`, not `flow_id` or `graph_code`. Unknown body fields are ignored by these controllers; their presence does not enable another operation.
 
@@ -45,50 +55,7 @@ The `context` field is optional. When supplied, it must be a JSON object with sc
 
 SDK builders and their declared JSON types can represent more values than this API accepts. They do not widen this endpoint contract. Further core validation, such as prohibited context keys or size limits, still applies; see [Configuration, defaults and limits](https://docs.execkernel.org/reference/configuration-defaults-limits/).
 
-## Start a session
-
-| Field | Type and default | Behavior |
-| --- | --- | --- |
-| `flow` | Required non-empty string or positive JSON integer. | Selects a graph code or numeric graph ID. Strings are trimmed. |
-| `lang` | Optional non-empty string; trimmed. | Uses the graph's default language when omitted. Explicit null is invalid. |
-| `context` | Optional scalar-valued object. | Supplies the initial context; omission means empty context. |
-
-The server generates a 32-character hexadecimal session ID. It does not accept a client-selected session ID, state, timestamp or expected revision through this request. The graph remains in the configured server catalogue; start does not upload it.
-
-The examples return to the **learning-path** catalogue entry from [HTTP API integration](https://docs.execkernel.org/integration/http-api/). It has code `learning-path` and numeric ID `7006`. Node `10` offers a guide through edge `101` to terminal `20` and practice through edge `102` to terminal `30`; practice requires `practiceEnabled: true`. The [catalogue definition](https://docs.execkernel.org/examples/integration/http-learning-path.json) provides those IDs and labels.
-
-```json
-{
-  "flow": "learning-path",
-  "lang": "en",
-  "context": {"practiceEnabled": true}
-}
-```
-
-Send this body to `POST /execkernel/session/start`. Its response places the session at node `10` and supplies a node payload containing both choices. `{"flow":7006}` selects the same catalogue graph.
-
-## Select the next edge
-
-| Field | Type | Behavior |
-| --- | --- | --- |
-| `session_id` | Required non-empty string; trimmed. | Loads the server's stored session. |
-| `edge_id` | Required JSON integer. | Selects an outgoing edge; a string or floating-point value is invalid. |
-| `context` | Optional scalar-valued object. | Updates the stored execution context for evaluation. |
-
-For the session returned by start:
-
-```json
-{
-  "session_id": "596045e185e00524a6579e139d1e2ae6",
-  "edge_id": 101
-}
-```
-
-Send the body to `POST /execkernel/session/next`, replacing the example ID with the ID returned to your application. This chooses the guide and moves to node `20`. The API validates the transition against its stored session, commits the resulting state and only then publishes deferred success events.
-
-`lang` is not consumed by this endpoint. Next uses the language stored when the session was started. Likewise, sending `timestamp`, `state` or `expected_revision` does not replace server data or establish a precondition.
-
-### Shared session response
+## Session response
 
 Start, next and resume return these outer fields:
 
@@ -99,54 +66,68 @@ Start, next and resume return these outer fields:
 | `payload` | Node or terminal presentation data; the discriminator is `payload.type`. |
 | `trace_id` | Identifier also returned in the `X-Trace-Id` response header. |
 
-The following complete next response belongs to the guide selection above. IDs and timestamps are example values, not values to expect on every call:
+## Start a session
+
+| Field | Type and default | Behavior |
+| --- | --- | --- |
+| `flow` | Required non-empty string or positive JSON integer. | Selects a graph code or numeric graph ID. Strings are trimmed. |
+| `lang` | Optional non-empty string; trimmed. | Uses the graph's default language when omitted. Explicit null is invalid. |
+| `context` | Optional scalar-valued object. | Supplies the initial context; omission means empty context. |
+
+The server generates a 32-character hexadecimal session ID. It does not accept a client-selected session ID, state, timestamp or expected revision through this request. The graph remains in the configured server catalogue; start does not upload it.
+
+Examples use the [learning-path catalogue](https://docs.execkernel.org/examples/production/http-learning-path.json) from [Metrics and analytics](https://docs.execkernel.org/production/metrics-and-analytics/): code `learning-path`, numeric ID 7006, root 10, guide edge 101 → terminal 20, practice edge 102 → terminal 30 (requires `practiceEnabled: true`).
+
+```json
+{
+  "flow": "learning-path",
+  "lang": "en",
+  "context": {"practiceEnabled": true}
+}
+```
+
+Result: node 10, both choices. `{"flow":7006}` selects the same graph.
+
+## Select the next edge
+
+| Field | Type | Behavior |
+| --- | --- | --- |
+| `session_id` | Required non-empty string; trimmed. | Loads the server's stored session. |
+| `edge_id` | Required JSON integer. | Selects an outgoing edge; a string or floating-point value is invalid. |
+| `context` | Optional scalar-valued object. | Updates the stored execution context for evaluation. |
+
+Next body (replace the sample session ID with the returned ID):
 
 ```json
 {
   "session_id": "596045e185e00524a6579e139d1e2ae6",
+  "edge_id": 101
+}
+```
+
+Result: terminal 20. The API validates against stored state, confirms the write, then publishes success events.
+
+`lang` is not consumed by this endpoint. Next uses the language stored when the session was started. Likewise, sending `timestamp`, `state` or `expected_revision` does not replace server data or establish a precondition.
+
+### Example next response
+
+Response excerpt for the guide selection (not the full wire schema):
+
+```json
+{
+  "session_id": "596045e185e00524a6579e139d1e2ae6",
+  "trace_id": "82e31525d77550732d7588a463f79ea5",
   "state": {
-    "graph_code": "learning-path",
-    "flow_id": 7006,
     "current_node": 20,
-    "context": {"practiceEnabled": true},
-    "history": {
-      "edges": [101],
-      "nodes": [10, 20],
-      "overflow_policy": "preserve"
-    },
-    "created_at": 1796410364,
-    "updated_at": 1796410364,
-    "last_transition_at": 1796410364,
-    "graph_version": null,
-    "dsl_version": null
+    "context": {
+      "practiceEnabled": true
+    }
   },
   "payload": {
     "type": "terminal",
     "node_id": 20,
-    "title": "Guide selected",
-    "subtitle": null,
-    "description": null,
-    "extras": {"mode": "guide"},
-    "outputs": [
-      {
-        "type": "content",
-        "url": null,
-        "label": null,
-        "open_behavior": null,
-        "lang": "en",
-        "content": "Read the guide at your own pace."
-      },
-      {
-        "type": "url",
-        "url": "https://example.org/learning/guide",
-        "label": "Open the guide",
-        "open_behavior": null,
-        "lang": "en",
-        "content": null
-      }
-    ]
-  },
-  "trace_id": "82e31525d77550732d7588a463f79ea5"
+    "title": "Guide selected"
+  }
 }
 ```
 
@@ -164,7 +145,7 @@ Full request/response exchanges for all six operations and the missing-session e
 
 Resume loads the server snapshot and regenerates the payload at its current position. It returns the shared session envelope without adding a transition or saving a replacement state. Omitted language uses the snapshot's language, falling back to the graph default if that stored language is empty.
 
-An explicit language changes this response only. For example, resuming in Spanish can return Spanish presentation, while a later next still uses the original start language. Resume does not consume context updates or an uploaded snapshot. A missing or expired session produces HTTP 404 / `EK-SESSION-001` with message `Session not found.`
+Explicit resume language is response-only; later next uses the start language. Resume ignores uploaded state and context updates. Missing session: HTTP 404 / `EK-SESSION-001`. Explicit engine expiry: 410 / `EK-TIME-002`.
 
 ## Delete and inspect status
 
@@ -210,13 +191,13 @@ Inspection returns a structural projection without creating a session:
 | `labels` | `{edgeId: integer, lang: string, text: string, description: string\|null, extras: object\|array\|null}` |
 | `trace_id` | Response trace string. |
 
-For the example, nodes are `10`, `20` and `30`; edge `101` connects `10 → 20` and edge `102` connects `10 → 30`. Labels include both graph languages. Inspection does not evaluate choices for a particular context and does not return node metadata, conditions or terminal outputs. The downloadable exchanges contain the full projection.
+The example projection contains nodes 10/20/30, edges 101 and 102 and bilingual labels. Inspect neither evaluates conditions nor returns node metadata, conditions or outputs.
 
 ## Persistence and concurrency
 
 The service uses the server-loaded snapshot as the expected state for a transition. A `ConditionalSessionStoreInterface` implementation performs create-if-absent or save-if-unchanged and returns a fresh internal write generation. A conflict is HTTP 409 / `EK-STATE-007`.
 
-That write generation is not an HTTP field. There is no ETag/If-Match or expected-revision input in these routes. A third-party legacy store receives pre/post readback checks, which confirm observable content but do not provide an atomic compare-and-swap guarantee.
+There is no ETag/If-Match or expected-revision input. Non-conditional third-party stores receive readback checks, not atomic CAS. For custom stores, see [Implementing a standalone API store](https://docs.execkernel.org/reference/session-state-serialization/#independent-api-snapshot-and-sql-record).
 
 `createApp()` defaults to `NullSessionStore` when no store is supplied. In that explicitly stateless mode, start can return a computed result but later resume/next cannot recover it. The supplied deployment uses its configured persistent store. A 200 start response by itself does not identify which store the host mounted.
 
@@ -237,7 +218,7 @@ Application errors use:
 }
 ```
 
-The response header carries the same trace ID. Error responses put it inside `error.details` rather than adding the success body's outer `trace_id`. Ordinary exceptions mapped by `ExceptionMiddleware` do not expose the domain exception's full context, severity or hint. Nginx's rate-limit envelope contains only `http` and `trace_id` in `error.details`.
+The header carries the same trace ID. Error trace ID is nested in `error.details`, not the success envelope. The mapper omits arbitrary domain context, severity and hint. Nginx rate-limit details contain only `http` and `trace_id`.
 
 | Condition | HTTP | API code |
 | --- | --- | --- |
@@ -257,7 +238,7 @@ The response header carries the same trace ID. Error responses put it inside `er
 | Method not allowed | 405 | `EK-HTTP-405` |
 | Unhandled engine/adapter fault | 500 | `EK-ENGINE-500` |
 
-The supplied Nginx ingress adds its own JSON errors: oversized body 413 / `EK-INPUT-400`, rate limit 429 / `EK-RATE-429` and unavailable backend 503 / `EK-ENGINE-500`. Deployment bootstrap failure also returns 503. These responses can occur before a controller runs. See [API configuration, access and rate limits](https://docs.execkernel.org/production/api-config-access-rate-limits/) for the configured limits and [Error codes and exceptions](https://docs.execkernel.org/reference/error-codes-exceptions/) for SDK interpretation.
+The supplied Nginx ingress adds its own JSON errors: oversized body 413 / `EK-INPUT-400`, rate limit 429 / `EK-RATE-429` and unavailable backend 503 / `EK-ENGINE-500`. Deployment bootstrap failure also returns 503. These responses can occur before a controller runs. See [API configuration, access and rate limits](https://docs.execkernel.org/production/deploying-the-api/) for the configured limits and [Error codes and exceptions](https://docs.execkernel.org/reference/error-codes-exceptions/) for SDK interpretation.
 
 ## Internal metrics and deployment health
 
@@ -270,6 +251,6 @@ The supplied Nginx ingress adds its own JSON errors: oversized body 413 / `EK-IN
 
 Metrics returns `counts`, `latency_totals`, `latency_counts` and `error_counts`, plus the normal trace decoration. The first three maps use keys such as `POST /execkernel/session/next 200`; error counts use method and endpoint without status. Counts are integers and latency totals are seconds. Empty PHP maps can serialize as `[]`. The response reflects measurements already recorded before its own handler completes.
 
-The metrics response includes `Cache-Control: no-store`. The registry lives in its PHP object. HTTP request limiting is the responsibility of the ingress or the integrating application. Metrics from a short-lived FPM application are not a cross-request collector. The supplied runtime does not inject a registry, and deployment access blocks the internal route independently. See the [protected opt-in example](https://docs.execkernel.org/production/api-config-access-rate-limits/).
+The metrics response includes `Cache-Control: no-store`. The registry lives in its PHP object. HTTP request limiting is the responsibility of the ingress or the integrating application. Metrics from a short-lived FPM application are not a cross-request collector. The supplied runtime does not inject a registry, and deployment access blocks the internal route independently. See the [protected opt-in example](https://docs.execkernel.org/production/deploying-the-api/).
 
-Health returns `{"status":"ok","trace_id":"…"}` when its checks succeed. A graph-catalogue validation failure returns 503 with `status: "unavailable"`; a bootstrap failure returns the service-unavailable error envelope. Health describes service readiness, not whether a particular saved session can resume. [SQLite backup, recovery and health](https://docs.execkernel.org/production/sqlite-backup-recovery-health/) explains that operational distinction.
+Health: `{"status":"ok","trace_id":"…"}` on readiness, 503/`status: "unavailable"` for catalogue validation failure, or the 503 service-unavailable envelope for bootstrap failure. It does not establish that a specific session resumes. See [Backups and health checks](https://docs.execkernel.org/production/backups-and-health/).
