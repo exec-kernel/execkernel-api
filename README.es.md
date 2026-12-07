@@ -1,61 +1,147 @@
+<img src="https://execkernel.org/favicon.svg" alt="Logo de ExecKernel" width="64" height="64">
+
 # ExecKernel API
 
-[English](README.md)
+**Un servicio HTTP para el motor de ejecución de flujos basado en grafos [ExecKernel](https://github.com/exec-kernel/execkernel).**
 
-**Un servicio HTTP opcional para [ExecKernel](https://github.com/exec-kernel/execkernel).**
+[Web](https://execkernel.org/es/) · [Documentación](https://docs.execkernel.org/es/) · [Showcase interactivo](https://showcase.execkernel.org/?lang=es) · [English](README.md)
 
-Expone el motor de ejecución basado en grafos a clientes remotos de PHP y JavaScript. El servicio utiliza Slim, PHP y sesiones persistidas en SQLite.
+Ejecuta ExecKernel como un servicio independiente cuando tu aplicación no esté escrita en PHP o cuando varias aplicaciones compartan las mismas definiciones de grafos y reglas de ejecución.
 
-Permite inspeccionar grafos, crear sesiones, realizar transiciones controladas, consultar el estado, reanudar y eliminar sesiones. La configuración Docker incluida utiliza Nginx y PHP-FPM, con un token de acceso al despliegue y escucha en loopback por defecto.
+La API carga tus grafos, evalúa las transiciones y conserva las sesiones en SQLite. Tu aplicación proporciona contexto y solicita una transición; el servicio devuelve el estado resultante y el contenido del paso actual.
 
-## Inicio rápido
+```mermaid
+flowchart LR
+    Client["Tu backend"] -->|HTTP + token Bearer| Web["Nginx"]
+    Web --> API["PHP-FPM / ExecKernel"]
+    Graphs["Catálogo de grafos"] --> API
+    API --> DB[("Sesiones SQLite")]
+```
 
-Requisitos: Git, Docker con Compose, Bash y Python 3. Para construir el servicio desde el código fuente, coloca copias de `execkernel` y `execkernel-api` en directorios hermanos.
+## Inicio rápido con Docker
 
-Desde la raíz del repositorio de la API, con el puerto 14320 disponible:
+Requisitos: Docker con Compose, una terminal, curl y OpenSSL. No necesitas PHP, Composer, clonar repositorios ni compilar imágenes.
+
+Crea un directorio para el proyecto y descarga el archivo Compose de consumo y el grafo de ejemplo desde la documentación:
 
 ```bash
-export EXECKERNEL_API_IMAGE=execkernel-api:quickstart
-export EXECKERNEL_WEB_IMAGE=execkernel-web:quickstart
+mkdir execkernel-tutorial
+cd execkernel-tutorial
+mkdir graphs
+chmod 755 graphs
+curl -fsSLo compose.yaml https://docs.execkernel.org/examples/getting-started/compose.yaml
+curl -fsSLo graphs/delivery-options.json https://docs.execkernel.org/examples/getting-started/delivery-options.json
+chmod 644 graphs/delivery-options.json
+
+mkdir -p .secrets
+chmod 700 .secrets
+(umask 077; test -e .secrets/api-token || openssl rand -hex 32 > .secrets/api-token)
+chmod 444 .secrets/api-token
+```
+
+El archivo Compose selecciona las imágenes versionadas de [API](https://hub.docker.com/r/execkernel/api) y [web](https://hub.docker.com/r/execkernel/web), monta el catálogo en modo de solo lectura y guarda las sesiones en un volumen con nombre. El usuario sin privilegios del contenedor debe poder leer el token; el directorio privado del host restringe el acceso. Mantenlo fuera de Git y del código del navegador.
+
+Arranca el servicio y comprueba que está preparado:
+
+```bash
+docker compose pull
+docker compose up -d --no-build --wait
+
+export EXECKERNEL_BASE_URL=http://127.0.0.1:4320
+export EXECKERNEL_API_TOKEN="$(cat .secrets/api-token)"
+curl -fsS "$EXECKERNEL_BASE_URL/healthz"
+```
+
+La respuesta de salud contiene `"status":"ok"`. Solo el contenedor web publica un puerto, ligado a loopback de forma predeterminada. Cambia `EXECKERNEL_PORT` y la URL base conjuntamente si el puerto 4320 está ocupado.
+
+## Controla una sesión
+
+El grafo de ejemplo describe la recogida y la entrega a domicilio. Inicia una ejecución con la entrega no disponible:
+
+```bash
+curl -fsS "$EXECKERNEL_BASE_URL/execkernel/session/start" \
+  -H "Authorization: Bearer $EXECKERNEL_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"flow":"delivery-options","lang":"en","context":{"delivery_available":false}}'
+```
+
+La respuesta contiene el identificador `session_id`, el estado de ejecución y un payload con el título y las opciones actuales. La recogida (arista 10) está disponible; la entrega a domicilio (arista 20) está bloqueada. El grafo de este tutorial contiene textos en inglés.
+
+Copia el identificador de sesión devuelto y selecciona la recogida:
+
+```bash
+SESSION_ID=paste-the-session-id-here
+curl -fsS "$EXECKERNEL_BASE_URL/execkernel/session/next" \
+  -H "Authorization: Bearer $EXECKERNEL_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"session_id\":\"$SESSION_ID\",\"edge_id\":10}"
+```
+
+La sesión alcanza el nodo terminal 2 y el payload contiene el mensaje de recogida. El motor rechaza la arista 20 desde el paso inicial con HTTP 403 y código `EK-SEC-NAV-002` mientras la entrega no esté disponible.
+
+Recupera la sesión más tarde (su tiempo de vida predeterminado es de 24 horas):
+
+```bash
+curl -fsS "$EXECKERNEL_BASE_URL/execkernel/session/resume" \
+  -H "Authorization: Bearer $EXECKERNEL_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"session_id\":\"$SESSION_ID\"}"
+```
+
+Para detener el servicio, ejecuta `docker compose down`. El volumen SQLite se conserva; `down -v` lo elimina.
+
+Consulta el [inicio rápido completo de la API HTTP](https://docs.execkernel.org/es/getting-started/http-api-quickstart/) para conocer el grafo, los detalles de las respuestas y la resolución de problemas.
+
+## Integra el servicio con tu aplicación
+
+| Quiero... | Empieza aquí |
+| --- | --- |
+| Acceder al servicio desde PHP | [Inicio rápido de PHP remoto](https://docs.execkernel.org/es/getting-started/remote-php-quickstart/) |
+| Acceder desde JavaScript o TypeScript | [Inicio rápido de JavaScript y TypeScript](https://docs.execkernel.org/es/getting-started/javascript-typescript-quickstart/) |
+| Utilizar HTTP directamente | [Referencia de endpoints](https://docs.execkernel.org/es/reference/http-api-endpoints/) |
+| Ejecutar un despliegue en producción | [Despliegue de la API](https://docs.execkernel.org/es/production/deploying-the-api/) |
+| Conservar datos y configurar el acceso | [Copias y salud](https://docs.execkernel.org/es/production/backups-and-health/) · [Seguridad](https://docs.execkernel.org/es/production/security/) |
+
+El cliente PHP está incluido en [execkernel/execkernel](https://packagist.org/packages/execkernel/execkernel). El cliente JavaScript y TypeScript está disponible como [@execkernel/sdk](https://www.npmjs.com/package/@execkernel/sdk).
+
+La API HTTP permite inspeccionar grafos, crear sesiones, realizar transiciones, consultar el estado, reanudar y eliminar sesiones. El contexto HTTP es un objeto plano con claves de texto y valores escalares (cadenas, booleanos y números finitos).
+
+## Límites del despliegue
+
+- El despliegue incluido utiliza una única instancia de API con sesiones persistidas en SQLite, entrada Nginx y PHP-FPM.
+- El token del despliegue autentica tu backend, no a tus usuarios. Tu aplicación debe controlar la autorización de usuarios, proporcionar contexto fiable y realizar las operaciones de negocio.
+- Mantén el token en el servidor. Para acceso remoto, utiliza una red privada de confianza o una entrada TLS.
+- La demo web está desactivada por defecto. Establece `EXECKERNEL_DEMO_UI=1` solo si quieres exponer su interfaz estática y has montado los grafos de demo adecuados. Utiliza el runtime protegido y persistente. Consulta la [guía de despliegue](https://docs.execkernel.org/es/production/deploying-the-api/).
+
+## Compilar desde fuentes (opcional)
+
+Este camino sirve para desarrollar o personalizar la API, no para ejecutar las imágenes publicadas.
+
+Con Git, Docker/Compose, Bash, Python 3 y OpenSSL, coloca copias compatibles de la API y del [Core](https://github.com/exec-kernel/execkernel) en directorios hermanos. Desde el checkout de la API:
+
+```bash
+export EXECKERNEL_API_IMAGE=execkernel-api:local
+export EXECKERNEL_WEB_IMAGE=execkernel-web:local
 export EXECKERNEL_PORT=14320
 
-mkdir -m 700 .secrets
-python3 -c 'import secrets; print(secrets.token_hex(32))' > .secrets/api-token
+mkdir -p .secrets
+chmod 700 .secrets
+(umask 077; test -e .secrets/api-token || openssl rand -hex 32 > .secrets/api-token)
 chmod 444 .secrets/api-token
-printf '{}\n' > .secrets/composer-auth.json
+# Archivo vacío para la configuración Compose de este build local.
+(umask 077; test -e .secrets/composer-auth.json || printf '{}\n' > .secrets/composer-auth.json)
 
 bash deploy/build-local.sh ../execkernel
-docker compose -p execkernel-quickstart up -d --no-build --wait
+docker compose -p execkernel-source-example up -d --no-build --wait
 python3 examples/http-quickstart.py
 # Terminal node: 2
+docker compose -p execkernel-source-example down
 ```
 
-La construcción utiliza el commit exacto del motor fijado en el lock de Composer. Ese commit debe existir en el historial Git de la copia de `execkernel` situada en el directorio hermano. El [ejemplo HTTP](examples/http-quickstart.py) inicia el [grafo incluido](resources/graphs/demo.json), elige una transición, reanuda la sesión terminal y la elimina.
+El script de compilación necesita el commit exacto del Core fijado en el lock de Composer de la API. El [ejemplo HTTP incluido](examples/http-quickstart.py) utiliza el [grafo demo](resources/graphs/demo.json) del despliegue del repositorio, no el grafo de entrega anterior. La demo independiente en memoria de `public/index.php` requiere `EXECKERNEL_DEMO_BOOTSTRAP=1` y no es el runtime Docker.
 
-El token se genera localmente y se monta como secreto; nunca lo incluyas en Git. Detén esta demo con:
+## Estado y licencia
 
-```bash
-docker compose -p execkernel-quickstart down
-```
+Versión: v0.2.0. ExecKernel está en desarrollo público (0.x); las versiones minor pueden introducir cambios incompatibles deliberados. Las comprobaciones de PHP 8.2/8.3, integración HTTP y despliegue aislado se ejecutan en CI.
 
-El volumen SQLite se conserva. Añade `-v` solo si quieres eliminar los datos de esta demo.
-
-## Demos opcionales
-
-La demo web de Docker está desactivada por defecto. Para habilitarla, configura `EXECKERNEL_DEMO_UI=1` en el servicio web. La interfaz en `/` utiliza la misma API protegida por token y con persistencia SQLite; no cambia el runtime. Vuelve a establecer `0` y recrea el contenedor web para desactivarla.
-
-El archivo `public/index.php` del checkout es un ejemplo independiente en memoria, solo para uso local. Requiere `EXECKERNEL_DEMO_BOOTSTRAP=1` y no es el runtime de Docker. No lo expongas como servicio de producción.
-
-## Documentación
-
-Sigue el [inicio rápido de la API HTTP](docs/es/getting-started/http-api-quickstart.md) para tu primera integración. Consulta [Despliegue con Docker](docs/es/production/docker-deployment.md) para configurar el servicio y la [referencia de endpoints HTTP](docs/es/reference/http-api-endpoints.md) para conocer los contratos de petición y respuesta.
-
-## Integración y estado
-
-El contexto de sesión HTTP es un objeto plano con claves de texto y valores escalares (cadenas, booleanos y números finitos). Se rechazan objetos anidados, listas y valores nulos.
-
-Utiliza el SDK de PHP o JavaScript del [repositorio ExecKernel](https://github.com/exec-kernel/execkernel). La API es un despliegue de instancia única, no un servicio de autorización multi-tenant. Para acceso remoto, utiliza una red privada de confianza o una entrada TLS adecuadamente configurada.
-
-Versión: v0.2.0. Las comprobaciones de PHP 8.2/8.3, integración HTTP y despliegue aislado se ejecutan en CI.
-
-[Licencia MIT](LICENSE) · [Avisos de terceros](THIRD_PARTY_NOTICES.md)
+[Historial de cambios](CHANGELOG.md) · [Licencia MIT](LICENSE) · [Avisos de terceros](THIRD_PARTY_NOTICES.md) · [Issues](https://github.com/exec-kernel/execkernel-api/issues)
