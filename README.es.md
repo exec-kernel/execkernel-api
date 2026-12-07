@@ -142,6 +142,6 @@ El script de compilación necesita el commit exacto del Core fijado en el lock d
 
 ## Estado y licencia
 
-Versión: v0.2.0. ExecKernel está en desarrollo público (0.x); las versiones minor pueden introducir cambios incompatibles deliberados. Las comprobaciones de PHP 8.2/8.3, integración HTTP y despliegue aislado se ejecutan en CI.
+Versión: v0.3.0. ExecKernel está en desarrollo público (0.x); las versiones minor pueden introducir cambios incompatibles deliberados. Las comprobaciones de PHP 8.2/8.3, integración HTTP y despliegue aislado se ejecutan en CI.
 
 [Historial de cambios](CHANGELOG.md) · [Licencia MIT](LICENSE) · [Avisos de terceros](THIRD_PARTY_NOTICES.md) · [Issues](https://github.com/exec-kernel/execkernel-api/issues)

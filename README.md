@@ -142,6 +142,6 @@ The build script requires the exact Core commit pinned by the API's Composer loc
 
 ## Status and license
 
-Version: v0.2.0. ExecKernel is in public development (0.x); minor releases may introduce deliberate breaking changes. PHP 8.2/8.3, HTTP integration and isolated deployment checks run in CI.
+Version: v0.3.0. ExecKernel is in public development (0.x); minor releases may introduce deliberate breaking changes. PHP 8.2/8.3, HTTP integration and isolated deployment checks run in CI.
 
 [Changelog](CHANGELOG.md) · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Issues](https://github.com/exec-kernel/execkernel-api/issues)

@@ -5,7 +5,7 @@
     "php": "^8.2",
     "slim/psr7": "^1.7",
     "slim/slim": "^4.12",
-    "execkernel/execkernel": "0.2.0"
+    "execkernel/execkernel": "0.3.0"
   },
   "require-dev": {
     "phpunit/phpunit": "^10.5"
@@ -53,26 +53,31 @@
         ],
         "license": "MIT",
         "keywords": [
+          "php",
           "workflow",
+          "workflow-engine",
           "graph",
-          "state-machine",
+          "graph-execution",
           "rules",
-          "php"
+          "rules-engine",
+          "decision-engine",
+          "state-machine",
+          "execkernel"
         ],
-        "version": "0.2.0",
+        "version": "0.3.0",
         "source": {
           "type": "git",
           "url": "https://github.com/exec-kernel/execkernel.git",
-          "reference": "ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59"
+          "reference": "32cb99f364af0a6c4d99614ba37f6c31967ad42d"
         },
         "dist": {
           "type": "zip",
-          "url": "https://api.github.com/repos/exec-kernel/execkernel/zipball/ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
-          "reference": "ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
+          "url": "https://api.github.com/repos/exec-kernel/execkernel/zipball/32cb99f364af0a6c4d99614ba37f6c31967ad42d",
+          "reference": "32cb99f364af0a6c4d99614ba37f6c31967ad42d",
           "shasum": ""
         },
         "support": {
-          "source": "https://github.com/exec-kernel/execkernel/tree/ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
+          "source": "https://github.com/exec-kernel/execkernel/tree/32cb99f364af0a6c4d99614ba37f6c31967ad42d",
           "issues": "https://github.com/exec-kernel/execkernel/issues"
         }
       }

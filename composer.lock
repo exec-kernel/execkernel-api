@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "43ec658660efb196204e2f2df6015ad7",
+  "content-hash": "ccc4b5317cca19279135fa7ed6470ce9",
   "packages": [
     {
       "name": "dragonmantank/cron-expression",
@@ -72,16 +72,16 @@
     },
     {
       "name": "execkernel/execkernel",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "source": {
         "type": "git",
         "url": "https://github.com/exec-kernel/execkernel.git",
-        "reference": "ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59"
+        "reference": "32cb99f364af0a6c4d99614ba37f6c31967ad42d"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/exec-kernel/execkernel/zipball/ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
-        "reference": "ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
+        "url": "https://api.github.com/repos/exec-kernel/execkernel/zipball/32cb99f364af0a6c4d99614ba37f6c31967ad42d",
+        "reference": "32cb99f364af0a6c4d99614ba37f6c31967ad42d",
         "shasum": ""
       },
       "require": {
@@ -119,14 +119,19 @@
       ],
       "description": "A deterministic, graph-based workflow engine for PHP.",
       "keywords": [
+        "decision-engine",
+        "execkernel",
         "graph",
+        "graph-execution",
         "php",
         "rules",
+        "rules-engine",
         "state-machine",
-        "workflow"
+        "workflow",
+        "workflow-engine"
       ],
       "support": {
-        "source": "https://github.com/exec-kernel/execkernel/tree/ab2bc666dfa861ba43018f1773bf0bf0dfa9bd59",
+        "source": "https://github.com/exec-kernel/execkernel/tree/32cb99f364af0a6c4d99614ba37f6c31967ad42d",
         "issues": "https://github.com/exec-kernel/execkernel/issues"
       }
     },
